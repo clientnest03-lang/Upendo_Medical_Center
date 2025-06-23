@@ -27,8 +27,13 @@ def register(request):
     
         code1 = ''
         if password1 == password2:
-            if not User.objects.filter( username = firstName).exists():
-                # email verification
+            if User.objects.filter(username = firstName).exists():
+                messages.info(request, 'The user already exists! if you have an accont please login')
+                return redirect('register')
+            elif User.objects.filter(email = email):
+                messages.info(request, 'The email has already been used!!')
+                return redirect('register')
+            else:
                 subject = 'Email verification'
                 from_email = settings.EMAIL_HOST_USER
                 to_email = [email]
@@ -59,9 +64,7 @@ def register(request):
                 request.session['username'] = firstName
                 request.session['email'] = email
                 return redirect('verificationform')
-            else:
-                messages.info(request, 'The user already exists! if you have an accont please login')
-                return redirect('register')
+                
         else:
             messages.info(request, 'The passwords do not match')
             return redirect('register')
