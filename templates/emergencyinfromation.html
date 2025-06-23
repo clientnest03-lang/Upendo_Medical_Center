@@ -1,0 +1,159 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Show My Location</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 0;
+      margin: 0;
+    }
+
+    .allContent{
+      padding: 20px;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      background-color: #28a745;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #218838;
+    }
+    body::-webkit-scrollbar{
+        width: 4px;
+    }
+    body::-webkit-scrollbar-thumb{
+        background: rgb(0, 140, 255);
+        border-radius: 10px;
+    }
+
+    iframe{
+      width: 100%;
+      margin-top: 1%;
+      border-radius: 10px;
+    }
+
+    .contactinfo{
+      text-align: left;
+      padding: 10px;
+      background: rgba(226, 219, 219, 0.801);
+      border-radius: 10px;
+      margin: 10px 0;
+    }
+
+    span{
+      display: flex;
+      align-items: center;
+    }
+    .callerout{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .location_NotFound{
+      background:rgba(226, 219, 219, 0.801);
+      padding: 10px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .location_NotFound img{
+      width: 30%;
+    }
+
+    header
+    {
+      display:flex;
+      text-align: center;
+      justify-content: center;
+      background: rgb(0, 204, 255);
+      position:sticky;
+      top: 0;
+      left: 0;
+      right: 0;
+      color:aliceblue
+    }
+
+    .back-button {
+      position: fixed;
+      left: 2%;
+      top:2%;
+      padding: 8px 16px;
+      background-color: #6c757d;
+      color: white;
+      text-decoration: none;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+
+    .back-button:hover {
+      background-color: #5a6268;
+    }
+
+    .sidebar::-webkit-scrollbar{
+        display: none;
+      }
+  </style>
+</head>
+<body>
+
+  <header>
+  <button class="back-button" onclick="JavaScript:history.back()">
+     ← Back
+  </button>
+    <h1>Upendo Medical Center | Emergency information</h1>
+  </header>
+
+
+  <div class="allContent">
+     <div class="callerout">
+    <h2>Emergency Information</h2>
+    {% if user.is_superuser %}
+      <a href="{% url 'emergency_accomplished' SpecificEmergency.id %}">
+        <button>Accomplished Emergency</button>
+      </a>
+    {% endif %}
+  </div>
+  <div class="contactinfo">
+    <span>
+      <h3>Name:</h3> - {{ SpecificEmergency.name }}
+    </span>
+    <span>
+      <h3>Contact:</h3> - {{ SpecificEmergency.contact }}
+    </span>
+    <h3>Emergency description:</h3>
+    <p>"{{ SpecificEmergency.Emergency_desc }}!"</p>
+  </div>
+
+  <h2>Emergency Location</h2>
+
+  {% if SpecificEmergency.latitude and SpecificEmergency.longitude %}
+    <iframe
+      width="600"
+      height="450"
+      style="border:0"
+      loading="lazy"
+      allowfullscreen
+      referrerpolicy="no-referrer-when-downgrade"
+      src="https://maps.google.com/maps?q={{ SpecificEmergency.latitude }},{{ SpecificEmergency.longitude }}&output=embed">
+    </iframe>
+  {% else %}  
+    <div class="location_NotFound">
+      <img src="{% static 'images/location_NotFound.png' %}" alt="">
+    </div>
+  {% endif %}
+  </div>
+</body>
+</html>

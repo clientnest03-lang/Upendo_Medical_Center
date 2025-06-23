@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your E-commerce Store - Shop Now!</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* General Body and Container Styles */
+body {
+    font-family: 'Roboto', sans-serif; /* Using Google Font specified in HTML */
+    margin: 0;
+    padding: 0;
+    line-height: 1.6;
+    color: #333;
+    background-color: #f9f9f9;
+}
+
+.container {
+    max-width: 1200px; /* Max width for content */
+    margin: 0 auto; /* Center the container */
+    padding: 0 20px; /* Add some padding on the sides */
+}
+
+/* Header Styles */
+.main-header {
+    background-color: #fff;
+    padding: 15px 0;
+    border-bottom: 1px solid #eee;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.main-header .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo a {
+    font-size: 1.8em;
+    font-weight: 700;
+    color: #007bff; /* Primary brand color */
+    text-decoration: none;
+}
+
+.main-nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+}
+
+.main-nav li {
+    margin-left: 30px;
+}
+
+.main-nav a {
+    text-decoration: none;
+    color: #555;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+.main-nav a:hover {
+    color: #007bff;
+}
+
+.header-icons {
+    display: flex;
+    align-items: center;
+}
+
+.header-icons a {
+    margin-left: 20px;
+    color: #555;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+}
+
+.header-icons .icon {
+    width: 24px; /* Size for icons */
+    height: 24px;
+    margin-right: 5px;
+    vertical-align: middle;
+}
+
+/* Buttons */
+.btn {
+    display: inline-block;
+    padding: 12px 25px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    text-align: center;
+    cursor: pointer;
+}
+
+.btn-primary {
+    background-color: #007bff; /* Primary button color */
+    color: #fff;
+    border: none;
+}
+
+.btn-primary:hover {
+    background-color: #0056b3;
+}
+
+.btn-secondary {
+    background-color: #f0f0f0;
+    color: #333;
+    border: 1px solid #ddd;
+}
+
+.btn-secondary:hover {
+    background-color: #e0e0e0;
+}
+
+.btn-link {
+    color: #007bff;
+    text-decoration: none;
+    font-weight: 600;
+    margin-top: 20px;
+    display: block; /* To push it to a new line */
+    text-align: right;
+}
+
+.btn-link:hover {
+    text-decoration: underline;
+}
+
+/* Hero Section */
+.hero-section {
+    background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('images/hero-bg.jpg') no-repeat center center/cover; /* Replace with your hero image */
+    color: #fff;
+    text-align: center;
+    padding: 100px 0;
+    min-height: 400px; /* Ensure some height even without content */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 40px;
+}
+
+.hero-content h1 {
+    font-size: 3.5em;
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+}
+
+.hero-content p {
+    font-size: 1.2em;
+    margin-bottom: 30px;
+}
+
+/* Product and Category Sections */
+.product-section, .category-section {
+    padding: 60px 0;
+    background-color: #fff;
+    margin-bottom: 40px;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+}
+
+.product-section h2, .category-section h2 {
+    text-align: center;
+    font-size: 2.5em;
+    margin-bottom: 50px;
+    color: #333;
+}
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); /* Responsive grid */
+    gap: 30px;
+    margin-bottom: 30px;
+}
+
+.product-card {
+    background-color: #fff;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    transition: transform 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+}
+
+.product-card img {
+    max-width: 100%;
+    height: 200px; /* Fixed height for product images */
+    object-fit: contain; /* Ensure image fits without cropping */
+    margin-bottom: 15px;
+    border-radius: 5px;
+}
+
+.product-card h3 {
+    font-size: 1.3em;
+    margin-bottom: 10px;
+    color: #333;
+}
+
+.product-card .price {
+    font-size: 1.4em;
+    font-weight: 700;
+    color: #e67e22; /* Highlight price color */
+    margin-bottom: 15px;
+}
+
+.product-card .btn-secondary {
+    width: 100%; /* Make button full width of card */
+    padding: 10px 15px;
+    font-size: 0.9em;
+}
+
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 30px;
+}
+
+.category-item {
+    text-decoration: none;
+    color: #333;
+    text-align: center;
+    background-color: #f8f8f8;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 20px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.category-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.category-item img {
+    width: 100px; /* Size for category icons/images */
+    height: 100px;
+    object-fit: contain;
+    margin-bottom: 15px;
+    border-radius: 50%; /* Make category images circular */
+    border: 2px solid #007bff;
+}
+
+.category-item span {
+    font-size: 1.1em;
+    font-weight: 600;
+}
+
+/* Call to Action Section */
+.call-to-action-section {
+    background-color: #007bff;
+    color: #fff;
+    padding: 60px 0;
+    text-align: center;
+    margin-bottom: 40px;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.call-to-action-section h2 {
+    font-size: 2.5em;
+    margin-bottom: 20px;
+}
+
+.call-to-action-section p {
+    font-size: 1.1em;
+    margin-bottom: 30px;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.newsletter-form {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap; /* Allow wrapping on small screens */
+}
+
+.newsletter-form input[type="email"] {
+    padding: 12px 15px;
+    border: none;
+    border-radius: 5px;
+    width: 300px;
+    max-width: 80%; /* Ensure it's responsive */
+    font-size: 1em;
+}
+
+.newsletter-form .btn-primary {
+    padding: 12px 30px;
+}
+
+
+/* Footer Styles */
+.main-footer {
+    background-color: #333;
+    color: #eee;
+    padding: 50px 0 20px;
+    font-size: 0.9em;
+}
+
+.main-footer .footer-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 30px;
+    margin-bottom: 40px;
+}
+
+.footer-col h3 {
+    color: #fff;
+    font-size: 1.2em;
+    margin-bottom: 15px;
+}
+
+.footer-col p, .footer-col ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.footer-col ul li {
+    margin-bottom: 8px;
+}
+
+.footer-col ul li a {
+    color: #ccc;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.footer-col ul li a:hover {
+    color: #007bff;
+}
+
+.social-links {
+    display: flex;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.social-links img {
+    width: 30px;
+    height: 30px;
+    filter: invert(100%); /* Make social icons white */
+    transition: filter 0.3s ease;
+}
+
+.social-links img:hover {
+    filter: invert(50%) sepia(100%) saturate(2000%) hue-rotate(180deg) brightness(100%) contrast(100%); /* A simple hover effect to turn them blue */
+}
+
+.footer-bottom {
+    text-align: center;
+    border-top: 1px solid #555;
+    padding-top: 20px;
+    margin-top: 20px;
+    color: #bbb;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .main-header .container {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .main-nav ul {
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-top: 15px;
+    }
+
+    .main-nav li {
+        margin: 0 15px 10px;
+    }
+
+    .header-icons {
+        margin-top: 15px;
+        justify-content: center;
+        width: 100%;
+    }
+
+    .hero-content h1 {
+        font-size: 2.5em;
+    }
+
+    .product-grid, .category-grid, .footer-columns {
+        grid-template-columns: 1fr; /* Single column layout on small screens */
+    }
+
+    .product-card, .category-item, .footer-col {
+        margin-bottom: 20px;
+    }
+
+    .newsletter-form {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .newsletter-form input[type="email"] {
+        width: 90%;
+        max-width: 400px;
+    }
+
+    .newsletter-form .btn-primary {
+        width: 90%;
+        max-width: 400px;
+    }
+}
+
+@media (max-width: 480px) {
+    .hero-content h1 {
+        font-size: 2em;
+    }
+    .product-section h2, .category-section h2, .call-to-action-section h2 {
+        font-size: 2em;
+    }
+}
+    </style>
+</head>
+<body>
+    <header class="main-header">
+        <div class="container">
+            <div class="logo">
+                <a href="/">YourStoreName</a>
+            </div>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="#new-arrivals">New Arrivals</a></li>
+                    <li><a href="#categories">Categories</a></li>
+                    <li><a href="#best-sellers">Best Sellers</a></li>
+                    <li><a href="#about-us">About Us</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </nav>
+            <div class="header-icons">
+                <a href="/search"><img src="icons/search.svg" alt="Search" class="icon"></a>
+                <a href="/cart"><img src="icons/cart.svg" alt="Cart" class="icon"> (0)</a>
+                <a href="/account"><img src="icons/user.svg" alt="Account" class="icon"></a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero-section">
+            <div class="container">
+                <div class="hero-content">
+                    <h1>Discover Your Next Favorite Item</h1>
+                    <p>Shop the latest trends and exclusive deals across all categories.</p>
+                    <a href="#products" class="btn btn-primary">Shop Now</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="new-arrivals" class="product-section">
+            <div class="container">
+                <h2>New Arrivals</h2>
+                <div class="product-grid">
+                    <div class="product-card">
+                        <img src="images/product1.jpg" alt="Product 1">
+                        <h3>Product Name 1</h3>
+                        <p class="price">$59.99</p>
+                        <button class="btn btn-secondary">Add to Cart</button>
+                    </div>
+                    <div class="product-card">
+                        <img src="images/product2.jpg" alt="Product 2">
+                        <h3>Product Name 2</h3>
+                        <p class="price">$29.50</p>
+                        <button class="btn btn-secondary">Add to Cart</button>
+                    </div>
+                    <div class="product-card">
+                        <img src="images/product3.jpg" alt="Product 3">
+                        <h3>Product Name 3</h3>
+                        <p class="price">$120.00</p>
+                        <button class="btn btn-secondary">Add to Cart</button>
+                    </div>
+                    </div>
+                <a href="/new-arrivals" class="btn btn-link">View All New Arrivals &rarr;</a>
+            </div>
+        </section>
+
+        <section id="categories" class="category-section">
+            <div class="container">
+                <h2>Shop by Category</h2>
+                <div class="category-grid">
+                    <a href="/category/electronics" class="category-item">
+                        <img src="images/category_electronics.jpg" alt="Electronics">
+                        <span>Electronics</span>
+                    </a>
+                    <a href="/category/apparel" class="category-item">
+                        <img src="images/category_apparel.jpg" alt="Apparel">
+                        <span>Apparel</span>
+                    </a>
+                    <a href="/category/home-goods" class="category-item">
+                        <img src="images/category_home.jpg" alt="Home Goods">
+                        <span>Home Goods</span>
+                    </a>
+                    <a href="/category/books" class="category-item">
+                        <img src="images/category_books.jpg" alt="Books">
+                        <span>Books</span>
+                    </a>
+                    </div>
+            </div>
+        </section>
+
+        <section id="best-sellers" class="product-section featured-section">
+            <div class="container">
+                <h2>Best Sellers</h2>
+                <div class="product-grid">
+                    <div class="product-card">
+                        <img src="images/bestseller1.jpg" alt="Best Seller 1">
+                        <h3>Best Seller Item A</h3>
+                        <p class="price">$75.00</p>
+                        <button class="btn btn-secondary">Add to Cart</button>
+                    </div>
+                    <div class="product-card">
+                        <img src="images/bestseller2.jpg" alt="Best Seller 2">
+                        <h3>Best Seller Item B</h3>
+                        <p class="price">$45.99</p>
+                        <button class="btn btn-secondary">Add to Cart</button>
+                    </div>
+                    <div class="product-card">
+                        <img src="images/bestseller3.jpg" alt="Best Seller 3">
+                        <h3>Best Seller Item C</h3>
+                        <p class="price">$99.00</p>
+                        <button class="btn btn-secondary">Add to Cart</button>
+                    </div>
+                    </div>
+                <a href="/best-sellers" class="btn btn-link">View All Best Sellers &rarr;</a>
+            </div>
+        </section>
+
+        <section class="call-to-action-section">
+            <div class="container">
+                <h2>Don't Miss Out!</h2>
+                <p>Sign up for our newsletter to get exclusive deals and updates.</p>
+                <form action="#" method="POST" class="newsletter-form">
+                    <input type="email" placeholder="Enter your email address" required>
+                    <button type="submit" class="btn btn-primary">Subscribe</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer class="main-footer">
+        <div class="container">
+            <div class="footer-columns">
+                <div class="footer-col">
+                    <h3>YourStoreName</h3>
+                    <p>Quality products for every need.</p>
+                </div>
+                <div class="footer-col">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="/about">About Us</a></li>
+                        <li><a href="/faq">FAQ</a></li>
+                        <li><a href="/shipping">Shipping & Returns</a></li>
+                        <li><a href="/privacy">Privacy Policy</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h3>Customer Service</h3>
+                    <ul>
+                        <li><a href="/contact">Contact Us</a></li>
+                        <li><a href="/support">Support Center</a></li>
+                        <li><a href="/sitemap">Sitemap</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h3>Connect With Us</h3>
+                    <div class="social-links">
+                        <a href="https://facebook.com/yourstore" target="_blank"><img src="icons/facebook.svg" alt="Facebook"></a>
+                        <a href="https://twitter.com/yourstore" target="_blank"><img src="icons/twitter.svg" alt="Twitter"></a>
+                        <a href="https://instagram.com/yourstore" target="_blank"><img src="icons/instagram.svg" alt="Instagram"></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 YourStoreName. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

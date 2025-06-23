@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Your Email</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #007bff; /* Blue */
+            --primary-dark: #0056b3;
+            --secondary-color: #6c757d;
+            --bg-light: #f4f7f6;
+            --text-color: #333;
+            --border-color: #ced4da;
+            --input-bg: #fdfdfd;
+            --white: #ffffff;
+            --shadow-light: 0 6px 18px rgba(0, 0, 0, 0.08);
+            --danger-color: #dc3545;
+            --success-color: #28a745;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: var(--bg-light);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .verification-container {
+            background-color: var(--white);
+            border-radius: 12px;
+            box-shadow: var(--shadow-light);
+            padding: 40px;
+            max-width: 500px;
+            width: 90vw;
+            margin-top: 30px;
+            margin-bottom: 30px;
+            box-sizing: border-box;
+            text-align: center; /* Center content */
+        }
+
+        h2 {
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            font-size: 2.2em;
+            font-weight: 700;
+        }
+
+        p {
+            font-size: 1em;
+            line-height: 1.6;
+            color: var(--text-color);
+            margin-bottom: 25px;
+        }
+
+        strong {
+            color: var(--primary-dark);
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 20px;
+            max-width: 300px; /* Limit width for OTP input */
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .form-group label {
+            font-weight: 500;
+            color: var(--text-color);
+            font-size: 0.95em;
+            text-align: left; /* Align label left within its group */
+        }
+
+        .form-group input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1.2em; /* Larger for OTP */
+            text-align: center; /* Center OTP digits */
+            letter-spacing: 0.1em; /* Space out digits */
+            background-color: var(--input-bg);
+            box-sizing: border-box;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+
+        .form-group input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+            outline: none;
+            background-color: var(--white);
+        }
+
+        .action-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            background-color: var(--primary-color);
+            color: var(--white);
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .action-btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+            color: #999999;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .action-btn:not(:disabled):hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .resend-code {
+            display: block;
+            margin-top: 20px;
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        .resend-code:hover {
+            text-decoration: underline;
+        }
+
+        .countdown {
+            font-size: 0.9em;
+            color: var(--secondary-color);
+            margin-top: 10px;
+        }
+
+        .error-message {
+            color: var(--danger-color);
+            font-size: 0.85em;
+            margin-top: 5px;
+            height: 18px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            text-align: left; /* Align error message left */
+        }
+
+        .error-message.visible {
+            opacity: 1;
+        }
+
+        .overall_message {
+            display: none;
+            padding: 15px 20px;
+            border-radius: 8px;
+            border: 1px solid;
+            position: fixed;
+            z-index: 9999999999;
+            top: 20px;
+            margin: auto;
+            left: 50%;
+            transform: translateX(-50%);
+            width: fit-content;
+            max-width: 90%;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            text-align: center;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .overall_message .error {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+
+        .overall_message .info {
+            background-color: #d1ecf1;
+            border-color: #bee5eb;
+            color: #0c5460;
+        }
+
+        .overall_message .success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+
+        .overall_message2 {
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .verification-container {
+                padding: 25px;
+                width: 95vw;
+            }
+            h2 {
+                font-size: 1.8em;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body { padding: 10px; }
+            .verification-container {
+                padding: 20px 15px;
+                margin-top: 15px;
+                margin-bottom: 15px;
+                border-radius: 8px;
+            }
+            h2 { font-size: 1.5em; margin-bottom: 20px; }
+            p { font-size: 0.9em; }
+        }
+          body::-webkit-scrollbar{
+        width: 4px;
+    }
+    body::-webkit-scrollbar-thumb{
+        background: rgb(0, 140, 255);
+        border-radius: 10px;
+    }
+    </style>
+</head>
+<body>
+
+    <div class="overall_message" id="overallMessage">
+        {% if messages %}
+            {% for message in messages %}
+                <p class="overall_message2 {{ message.tags }}">{{message}}</p>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <div class="verification-container">
+        <h2>Verify Your Email Address</h2>
+        <p>
+            A 6-digit verification code has been sent to your email address: 
+            <strong id="displayEmail">{{ email }}</strong>.
+            Please enter it below to activate your account.
+        </p>
+      
+        <form id="emailVerificationForm" method="post" action="{% url 'verificationform' %}">
+            {% csrf_token %} 
+            
+            <div class="form-group">
+                <label for="otpCode">Verification Code</label>
+                <input type="text" id="otpCode" name="otpCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="Enter 6-digit code">
+                <div id="otpCodeError" class="error-message"></div>
+            </div>
+
+            <button type="submit" class="action-btn" id="verifyBtn">Verify Account</button>
+
+            <a href="#" class="resend-code" id="resendCodeBtn">Resend Code</a>
+            <!-- <div class="countdown" id="resendCountdown"></div> -->
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('emailVerificationForm');
+            const otpCodeInput = document.getElementById('otpCode');
+            const otpCodeError = document.getElementById('otpCodeError');
+            const verifyBtn = document.getElementById('verifyBtn');
+            const resendCodeBtn = document.getElementById('resendCodeBtn');
+            const resendCountdown = document.getElementById('resendCountdown');
+            const displayEmail = document.getElementById('displayEmail');
+
+            // --- Initial Setup (Example - In a real app, email would come from backend context) ---
+            // You should pass the user's email from your Django view context.
+            // Example: const userEmail = "{{ user_email|default:'example@yourdomain.com' }}";
+            // displayEmail.textContent = userEmail;
+            
+            // For demonstration, set a default email if no Django context is available
+            if (displayEmail.textContent === 'example@yourdomain.com' && typeof djangoUserEmail === 'undefined') {
+                 displayEmail.textContent = 'your.email@example.com'; // Placeholder email
+            } else if (typeof djangoUserEmail !== 'undefined') {
+                displayEmail.textContent = djangoUserEmail;
+            }
+
+
+            const RESEND_COOLDOWN_SECONDS = 60; // 1 minute
+            let countdownInterval;
+
+            // --- Message Display Logic ---
+            const overallMessageDiv = document.getElementById('overallMessage');
+            const hasMessages = Array.from(overallMessageDiv.children).some(child => child.textContent.trim() !== '');
+
+            if (hasMessages) {
+                overallMessageDiv.style.display = 'block';
+                setTimeout(() => {
+                    overallMessageDiv.style.display = 'none';
+                }, 5000);
+            }
+
+            // --- Utility Functions for Validation ---
+            const showError = (element, message) => {
+                element.textContent = message;
+                element.classList.add('visible');
+            };
+
+            const hideError = (element) => {
+                element.textContent = '';
+                element.classList.remove('visible');
+            };
+
+            const validateOtp = () => {
+                const otp = otpCodeInput.value.trim();
+                if (otp.length !== 6 || !/^\d{6}$/.test(otp)) {
+                    showError(otpCodeError, "Please enter a valid 6-digit code.");
+                    return false;
+                }
+                hideError(otpCodeError);
+                return true;
+            };
+
+            // --- Countdown Timer for Resend Button ---
+            const startCountdown = (duration) => {
+                let timer = duration;
+                resendCodeBtn.disabled = true;
+                resendCodeBtn.style.pointerEvents = 'none'; // Disable click events
+                resendCodeBtn.style.color = 'var(--secondary-color)'; // Change color when disabled
+                resendCodeBtn.style.textDecoration = 'none';
+
+                countdownInterval = setInterval(() => {
+                    const minutes = Math.floor(timer / 60);
+                    const seconds = timer % 60;
+                    resendCountdown.textContent = `Resend in ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+                    if (--timer < 0) {
+                        clearInterval(countdownInterval);
+                        resendCountdown.textContent = '';
+                        resendCodeBtn.disabled = false;
+                        resendCodeBtn.style.pointerEvents = 'auto'; // Re-enable click events
+                        resendCodeBtn.style.color = 'var(--primary-color)'; // Restore color
+                        resendCodeBtn.style.textDecoration = 'underline';
+                    }
+                }, 1000);
+            };
+
+            // --- Event Listeners ---
+            form.addEventListener('submit', (event) => {
+                event.preventDefault(); // Prevent default form submission
+
+                if (validateOtp()) {
+                    // If client-side validation passes, allow form submission
+                    // In a real application, you might also disable the button here
+                    // to prevent multiple submissions.
+                    verifyBtn.disabled = true; 
+                    form.submit();
+                }
+            });
+
+            resendCodeBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (resendCodeBtn.disabled) return; // Prevent action if disabled
+
+                alert("A new verification code has been sent!"); // Replace with actual AJAX call
+                // In a real application, you would make an AJAX request to your backend
+                // to trigger sending a new OTP.
+                // fetch('/api/resend-otp/', { method: 'POST', headers: { 'X-CSRFToken': '{{ csrf_token }}' } })
+                // .then(response => response.json())
+                // .then(data => {
+                //     if (data.success) {
+                //         alert("A new verification code has been sent!");
+                //         startCountdown(RESEND_COOLDOWN_SECONDS);
+                //     } else {
+                //         alert("Failed to send new code: " + data.message);
+                //     }
+                // })
+                // .catch(error => {
+                //     console.error('Error resending OTP:', error);
+                //     alert("An error occurred while trying to resend the code.");
+                // });
+
+                startCountdown(RESEND_COOLDOWN_SECONDS); // Start countdown immediately for UX
+            });
+
+            // Initial countdown start on page load (if applicable, e.g., if a code was just sent)
+            // You might load `cooldown_remaining_seconds` from your Django context
+            // if you track when the last OTP was sent.
+            // Example: const initialCooldown = {{ cooldown_remaining_seconds|default:0 }};
+            // if (initialCooldown > 0) {
+            //     startCountdown(initialCooldown);
+            // } else {
+            //     // If no cooldown, enable resend button immediately
+            //     resendCodeBtn.disabled = false;
+            //     resendCodeBtn.style.pointerEvents = 'auto';
+            // }
+            startCountdown(RESEND_COOLDOWN_SECONDS); // Start for demo purposes
+        });
+    </script>
+</body>
+</html>

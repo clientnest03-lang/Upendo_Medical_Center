@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Verification</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333333;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 600px;
+            margin: 20px auto;
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e0e0e0;
+        }
+        .header {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eeeeee;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            color: #007bff;
+            font-size: 28px;
+            margin: 0;
+        }
+        .content {
+            padding-bottom: 20px;
+        }
+        .code-box {
+            background-color: #e6f7ff;
+            border: 1px dashed #007bff;
+            padding: 20px;
+            text-align: center;
+            font-size: 32px;
+            font-weight: bold;
+            color: #0056b3;
+            letter-spacing: 5px;
+            margin: 30px 0;
+            border-radius: 6px;
+        }
+        .button-container {
+            text-align: center;
+            margin-top: 25px;
+        }
+        .button {
+            display: inline-block;
+            padding: 12px 25px;
+            margin: 0 auto;
+            font-size: 16px;
+            color: #ffffff;
+            background-color: #007bff;
+            border-radius: 5px;
+            text-decoration: none;
+            transition: background-color 0.3s ease;
+        }
+        .button:hover {
+            background-color: #0056b3;
+        }
+        .footer {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #eeeeee;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #888888;
+        }
+        .footer p {
+            margin: 5px 0;
+        }
+        .important {
+            font-weight: bold;
+            color: #cc0000;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Email Verification</h1>
+        </div>
+        <div class="content">
+            <p>Hello {{ name }},</p>
+            <p>Thank you for registering with ** Upendo Medical Center **!</p>
+            <p>To complete your registration and activate your account, please use the following verification code:</p>
+
+            <div class="code-box">
+                    {{ V_Code }}           
+            </div>
+
+            <p>Enter this code on the verification page to proceed.</p>
+
+            <div class="button-container">
+                <a href="{{ verification_link }}" class="button">Go to Verification Page</a>
+            </div>
+
+            <p>If you did not create an account or request this verification, please ignore this email. Your account will not be activated without this step.</p>
+        </div>
+        <div class="footer">
+            <p>This is an automated email, please do not reply.</p>
+            <p>&copy; 2025 Upendo Medical Center. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

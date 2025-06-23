@@ -1,0 +1,415 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Upendo Medical Doctor Dashboard</title>
+<style>
+  /* Reset & base */
+  * {
+    box-sizing: border-box;
+  }
+  body, html {
+    margin: 0; padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f4f7fa;
+    color: #333;
+    height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Wrapper for sidebar + main */
+  .wrapper {
+    display: flex;
+    height: 100vh;
+    transition: margin-left 0.3s ease;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 220px;
+    background-color: #fff;
+    box-shadow: 2px 0 5px rgb(0 0 0 / 0.1);
+    padding: 1.5rem 1.2rem;
+    flex-shrink: 0;
+    position: fixed;
+    top: 0; bottom: 0; left: 0;
+    overflow-y: auto;
+    transform: translateX(0);
+    transition: transform 0.3s ease;
+    z-index: 1001;
+  }
+  .sidebar.hide {
+    transform: translateX(-100%);
+  }
+  .sidebar h1 {
+    margin-top: 0;
+    /* margin-bottom: 2rem; */
+    font-size: 1.5rem;
+    color: #007bff;
+  }
+/* 
+  .sidebar h2{
+    fon
+  } */
+
+  .sidebar nav a {
+    display: block;
+    margin: 0.7rem 0;
+    color: #333;
+    text-decoration: none;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 10px;
+    width: 120%;
+    border-radius: 10px;
+  }
+
+  .sidebar nav{
+    width: 100%;
+  }
+
+  .sidebar nav a:hover {
+    color: #f4f7fa;
+    background:#007bff;
+    transition: background 0.75s;
+  }
+  .sidebar .logout {
+    margin-top: 2rem;
+    color: red;
+    cursor: pointer;
+  }
+
+  /* Overlay */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0,0,0,0.3);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    z-index: 1000;
+  }
+  .overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Main content */
+  main {
+    flex-grow: 1;
+    margin-left: 220px;
+    padding: 1.5rem 2rem;
+    transition: margin-left 0.3s ease;
+  }
+  main.full {
+    margin-left: 0;
+  }
+
+  /* Toggle button */
+  #toggleBtn {
+    display: none;
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    z-index: 1100;
+    background: #007bff;
+    border: none;
+    color: white;
+    padding: 0.5rem 0.8rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1.1rem;
+  }
+
+  /* Highlights cards */
+  .highlights {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+  .highlight-card {
+    background: white;
+    flex: 1 1 180px;
+    min-width: 140px;
+    padding: 1rem 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.1);
+    text-align: center;
+  }
+  .highlight-card h2 {
+    margin: 0;
+    font-size: 2rem;
+    color: #007bff;
+  }
+  .highlight-card p {
+    margin: 0.4rem 0 0;
+    font-weight: 600;
+    color: #555;
+  }
+
+  /* Table container */
+  .overview {
+    background: white;
+    padding: 1.2rem 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.1);
+  }
+  .overview h3 {
+    margin-top: 0;
+    margin-bottom: 1rem;
+    color: #222;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+  thead {
+    background: #f0f4f8;
+  }
+  th, td {
+    text-align: left;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #ddd;
+  }
+  tbody tr:hover {
+    background-color: #eef6ff;
+  }
+
+  /* Responsive table for small screens */
+  @media (max-width: 785px) {
+    #toggleBtn {
+      display: block;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0; bottom: 0; left: 0;
+      transform: translateX(-100%);
+      width: 220px;
+      box-shadow: 3px 0 7px rgb(0 0 0 / 0.2);
+    }
+    .sidebar.show {
+      transform: translateX(0);
+    }
+
+    main {
+      margin-left: 0;
+      padding: 1.5rem 1rem;
+    }
+
+    .wrapper {
+      display: block;
+    }
+
+    /* Make table scroll horizontally */
+    table, thead, tbody, th, td, tr {
+      display: block;
+      width: 100%;
+    }
+    thead tr {
+      display: none; /* hide header row */
+    }
+    tbody tr {
+      margin-bottom: 1rem;
+      background: #fff;
+      border-radius: 6px;
+      padding: 1rem;
+      box-shadow: 0 2px 6px rgb(0 0 0 / 0.1);
+    }
+    tbody tr td {
+      padding-left: 50%;
+      position: relative;
+      text-align: right;
+      border-bottom: 1px solid #eee;
+    }
+    tbody tr td::before {
+      position: absolute;
+      top: 0.75rem;
+      left: 1rem;
+      width: 45%;
+      padding-right: 10px;
+      white-space: nowrap;
+      font-weight: 700;
+      content: attr(data-label);
+      text-align: left;
+      color: #007bff;
+    }
+  }
+  .topside{
+    background: #007bff;
+    color: aliceblue;
+  }
+
+  .alert{
+    animation-name: alert;
+    animation-timing-function: linear;
+    animation-duration: 1s;
+    animation-iteration-count: infinite;
+  }
+
+  @keyframes alert {
+    from{
+      background: white;
+      flex: 1 1 180px;
+      min-width: 140px;
+      padding: 1rem 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgb(0 0 0 / 0.1);
+      text-align: center;
+    }
+    to{
+      background: red;
+      flex: 1 1 180px;
+      min-width: 140px;
+      padding: 1rem 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px red;
+      text-align: center;
+    }
+  }
+
+  .home_link{
+    text-decoration: none;
+  }
+
+  .viewButton{
+    max-width: 50px;
+    background:#007bff60;
+    border-radius: 10px;
+    border: none;
+    outline: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .viewButton:hover{
+    background: #007bff8f;
+  }
+
+  .viewButton img{
+    width: 100%;
+    height: 100%;
+  }
+  body::-webkit-scrollbar{
+    width: 4px;
+  }
+  body::-webkit-scrollbar-thumb{
+      background: rgb(0, 140, 255);
+      border-radius: 10px;
+  }
+</style>
+</head>
+<body>
+
+<button id="toggleBtn" aria-label="Toggle sidebar">&#9776;</button>
+
+<div class="wrapper">
+  {% include 'AdminsBase.html' %}
+
+  <main id="mainContent" tabindex="-1">
+    <section class="highlights" aria-label="Dashboard summary">
+      <div class="highlight-card">
+        <h2>{{ pending_approval_count }}</h2>
+        <p>Pending Dr Approval</p>
+      </div>
+      <div class="highlight-card emergency">
+        <h2>{{ emergency_count }}</h2>
+        <p>Emergency</p>
+      </div>
+
+      <div class="highlight-card">
+        <h2>{{ accomplished_emergency_count }}</h2>
+        <p>Accomplished Emergencies</p>
+      </div>
+    </section>
+
+    <section class="overview" aria-label="Patient overview">
+      <h3>Doctors Overview</h3>
+      <table role="table">
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Email</th>
+            <th scope="col">Profession</th>
+            <th scope="col">status</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if avaliable_doctors %}
+            {% for doctor in avaliable_doctors reversed %}
+            <tr>
+              <td data-label="name">{{doctor.user.username}}</td>
+              <td data-label="email">{{doctor.user.email}}</td>
+              <td data-label="profession">{{doctor.profession}}</td>
+              <td data-label="profession">{{doctor.approval_status}}</td>
+              {% if doctor.approval_status == 'Approved' %}
+              <td data-label="Actions"><a href="{% url 'viewDoctor' doctor.user.id %}" title="View doctor"><button class="viewButton"><img src="{% static 'images/view.png' %}" alt="" srcset=""></button></a></td>
+              {% else %}
+              <td data-label="Actions"><a href="{% url 'pending_doctors' %}" title="View Pending doctor"><button class="viewButton"><img src="{% static 'images/view.png' %}" alt="" srcset=""></button></a></td>
+              {% endif %}
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="7" style="text-align: center; padding: 20px;">No doctors found.</td>
+            </tr>
+          {% endif %}
+          <!-- Add more rows as needed -->
+        </tbody>
+      </table>
+    </section>
+  </main>
+</div>
+
+<div class="overlay" id="overlay"></div>
+
+<script>
+  const toggleBtn = document.getElementById('toggleBtn');
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('overlay');
+  const mainContent = document.getElementById('mainContent');
+  const emergency = document.querySelector('.emergency h2');
+  const emergency2 = document.querySelector('.emergency');
+
+  if(emergency.innerHTML > 0)
+  {
+    emergency2.classList.add('alert');
+  }
+
+  function toggleSidebar() {
+    sidebar.classList.toggle('show');
+    overlay.classList.toggle('active');
+  }
+
+  toggleBtn.addEventListener('click', () => {
+    toggleSidebar();
+    // For accessibility, focus on sidebar when opened
+    if(sidebar.classList.contains('show')){
+      sidebar.focus();
+    }
+  });
+
+  overlay.addEventListener('click', toggleSidebar);
+
+  // Optional: close sidebar on link click (for mobile)
+  sidebar.querySelectorAll('nav a').forEach(link => {
+    link.addEventListener('click', () => {
+      if(window.innerWidth <= 785){
+        toggleSidebar();
+      }
+    });
+  });
+
+  // Accessibility: focus main content on load
+  mainContent.focus();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Doctor Account</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #007bff;
+            --primary-dark: #0056b3;
+            --secondary-color: #6c757d;
+            --bg-light: #f4f7f6; /* A slightly softer background */
+            --text-color: #333;
+            --border-color: #ced4da;
+            --input-bg: #fdfdfd; /* White input background */
+            --white: #ffffff;
+            --shadow-light: 0 6px 18px rgba(0, 0, 0, 0.08);
+            --danger-color: #dc3545;
+            --accent-green: #28a745; /* For success/emphasis */
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: var(--bg-light);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* Align to top to prevent form from being pushed to center */
+            min-height: 100vh; /* Ensure it fills the viewport height */
+            box-sizing: border-box;
+        }
+
+        .doctor-form-container {
+            background-color: var(--white);
+            border-radius: 12px;
+            box-shadow: var(--shadow-light);
+            padding: 40px;
+            max-width: 1200px; /* Max width for wide screens */
+            width: 90vw; /* Take 90% of viewport width */
+            margin-top: 30px; /* Space from top of page */
+            margin-bottom: 30px; /* Space from bottom of page */
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        h2 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            font-weight: 700;
+        }
+
+        .form-section {
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 25px;
+            background-color: #fcfcfc;
+        }
+
+        .form-section h3 {
+            color: var(--primary-color);
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+            display: inline-block;
+            line-height: 1; /* Adjust line height for border */
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); /* 3 columns, responsive */
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1; /* Spans all columns */
+        }
+
+        .form-group label {
+            font-weight: 500;
+            color: var(--text-color);
+            font-size: 0.95em;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="email"],
+        .form-group input[type="tel"],
+        .form-group input[type="date"],
+        .form-group input[type="number"],
+        .form-group input[type="password"],
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1em;
+            background-color: var(--input-bg);
+            box-sizing: border-box;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+            -webkit-appearance: none; /* Remove default styling for select/date */
+            -moz-appearance: none;
+            appearance: none;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+            outline: none;
+            background-color: var(--white);
+        }
+
+        .form-group select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 16px 12px;
+        }
+
+        .checkbox-group {
+            grid-column: 1 / -1; /* Spans all columns */
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary-color);
+        }
+
+        .checkbox-group label {
+            font-size: 0.9em;
+            color: var(--secondary-color);
+            cursor: pointer;
+        }
+
+        .checkbox-group label a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .checkbox-group label a:hover {
+            text-decoration: underline;
+        }
+
+        .button-group {
+            text-align: center;
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        button.action-btn {
+            padding: 14px 35px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+            box-shadow: var(--shadow-light);
+        }
+
+        button.create-btn {
+            background-color: var(--primary-color);
+            color: var(--white);
+        }
+
+        button.create-btn:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        button.cancel-btn {
+            background-color: var(--secondary-color);
+            color: var(--white);
+        }
+
+        button.cancel-btn:hover {
+            background-color: #5a6268;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .error-message {
+            color: var(--danger-color);
+            font-size: 0.85em;
+            margin-top: 5px;
+            height: 18px; /* Reserve space to prevent layout shift */
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .error-message.visible {
+            opacity: 1;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 992px) { /* Tablet screens */
+            .form-grid {
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); /* 2 columns */
+            }
+            .doctor-form-container {
+                padding: 30px;
+                width: 95vw;
+            }
+            h2 {
+                font-size: 2.2em;
+            }
+        }
+
+        @media (max-width: 768px) { /* Smaller tablets */
+            .form-grid {
+                grid-template-columns: 1fr; /* 1 column */
+            }
+            .doctor-form-container {
+                padding: 25px;
+                width: 95vw;
+            }
+            h2 {
+                font-size: 2em;
+            }
+            .form-section {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 480px) { /* Mobile screens */
+            body {
+                padding: 10px;
+            }
+            .doctor-form-container {
+                padding: 20px 15px;
+                margin-top: 15px;
+                margin-bottom: 15px;
+                border-radius: 8px;
+            }
+            h2 {
+                font-size: 1.6em;
+                margin-bottom: 20px;
+            }
+            .form-section h3 {
+                font-size: 1.3em;
+            }
+            button.action-btn {
+                padding: 12px 25px;
+                font-size: 1em;
+                width: 100%; /* Full width buttons */
+            }
+            .button-group {
+                flex-direction: column; /* Stack buttons vertically */
+            }
+        }
+    </style>
+</head>
+<body>
+   
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('doctorCreationForm');
+            const inputs = form.querySelectorAll('input, select');
+            const passwordInput = document.getElementById('password');
+            const confirmPasswordInput = document.getElementById('confirmPassword');
+            const dataConsentCheckbox = document.getElementById('dataConsent');
+
+            // --- Utility Functions for Validation ---
+            const showError = (element, message) => {
+                element.textContent = message;
+                element.classList.add('visible');
+            };
+
+            const hideError = (element) => {
+                element.textContent = '';
+                element.classList.remove('visible');
+            };
+
+            const isRequired = (value) => value.trim() !== '';
+            const isValidEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+            const isValidPhone = (value) => /^\+?[0-9\s()-]{7,20}$/.test(value); // Basic phone regex
+            const isPasswordStrong = (value) => value.length >= 8 && /[A-Z]/.test(value) && /[a-z]/.test(value) && /[0-9]/.test(value) && /[^A-Za-z0-9]/.test(value);
+            const passwordsMatch = () => passwordInput.value === confirmPasswordInput.value;
+
+            // --- Input Event Listeners for Real-time Validation ---
+            inputs.forEach(input => {
+                const errorElement = document.getElementById(`${input.id}Error`);
+                if (errorElement) {
+                    input.addEventListener('input', () => {
+                        if (input.type === 'email') {
+                            if (!isRequired(input.value)) showError(errorElement, "Email is required.");
+                            else if (!isValidEmail(input.value)) showError(errorElement, "Please enter a valid email address.");
+                            else hideError(errorElement);
+                        } else if (input.type === 'tel') {
+                            if (!isRequired(input.value)) showError(errorElement, "Phone number is required.");
+                            else if (!isValidPhone(input.value)) showError(errorElement, "Please enter a valid phone number.");
+                            else hideError(errorElement);
+                        } else if (input.type === 'password' && input.id === 'password') {
+                            if (!isRequired(input.value)) showError(errorElement, "Password is required.");
+                            else if (!isPasswordStrong(input.value)) showError(errorElement, "Password must be at least 8 chars, incl. uppercase, lowercase, number, and symbol.");
+                            else hideError(errorElement);
+                            // Re-validate confirm password if it has value
+                            if (confirmPasswordInput.value !== '') {
+                                if (!passwordsMatch()) showError(document.getElementById('confirmPasswordError'), "Passwords do not match.");
+                                else hideError(document.getElementById('confirmPasswordError'));
+                            }
+                        } else if (input.type === 'password' && input.id === 'confirmPassword') {
+                            if (!isRequired(input.value)) showError(errorElement, "Confirm password is required.");
+                            else if (!passwordsMatch()) showError(errorElement, "Passwords do not match.");
+                            else hideError(errorElement);
+                        } else if (input.required && input.value.trim() === '') {
+                            showError(errorElement, `${input.previousElementSibling.textContent} is required.`);
+                        } else {
+                            hideError(errorElement);
+                        }
+                    });
+                    // For selects, 'change' event is more appropriate
+                    if (input.tagName === 'SELECT') {
+                         input.addEventListener('change', () => {
+                             if (input.required && input.value === '') {
+                                 showError(errorElement, `${input.previousElementSibling.textContent} is required.`);
+                             } else {
+                                 hideError(errorElement);
+                             }
+                         });
+                    }
+                }
+            });
+
+            dataConsentCheckbox.addEventListener('change', () => {
+                if (!dataConsentCheckbox.checked) {
+                    showError(document.getElementById('dataConsentError'), "You must consent to the privacy policy.");
+                } else {
+                    hideError(document.getElementById('dataConsentError'));
+                }
+            });
+
+            // --- Form Submission Validation ---
+            form.addEventListener('submit', (event) => {
+                event.preventDefault(); // Stop default form submission
+
+                let formIsValid = true;
+
+                // Validate all inputs and selects
+                inputs.forEach(input => {
+                    const errorElement = document.getElementById(`${input.id}Error`);
+                    if (!errorElement) return; // Skip if no error element for this input
+
+                    if (input.required) {
+                        if (input.value.trim() === '') {
+                            showError(errorElement, `${input.previousElementSibling.textContent} is required.`);
+                            formIsValid = false;
+                        } else if (input.type === 'email' && !isValidEmail(input.value)) {
+                            showError(errorElement, "Please enter a valid email address.");
+                            formIsValid = false;
+                        } else if (input.type === 'tel' && !isValidPhone(input.value)) {
+                            showError(errorElement, "Please enter a valid phone number.");
+                            formIsValid = false;
+                        } else if (input.id === 'password' && !isPasswordStrong(input.value)) {
+                            showError(errorElement, "Password must be at least 8 chars, incl. uppercase, lowercase, number, and symbol.");
+                            formIsValid = false;
+                        } else if (input.id === 'confirmPassword' && !passwordsMatch()) {
+                            showError(errorElement, "Passwords do not match.");
+                            formIsValid = false;
+                        } else if (input.tagName === 'SELECT' && input.value === '') { // For selects
+                             showError(errorElement, `${input.previousElementSibling.textContent} is required.`);
+                             formIsValid = false;
+                        } else {
+                            hideError(errorElement);
+                        }
+                    }
+                });
+
+                // Validate checkbox
+                if (!dataConsentCheckbox.checked) {
+                    showError(document.getElementById('dataConsentError'), "You must consent to the privacy policy.");
+                    formIsValid = false;
+                } else {
+                    hideError(document.getElementById('dataConsentError'));
+                }
+
+                if (formIsValid) {
+                    alert('Doctor account created successfully! (This is a demo submission)');
+                    // In a real application, you would send this data to a server:
+                    // const formData = new FormData(form);
+                    // fetch('/api/doctors', { method: 'POST', body: formData })
+                    //   .then(response => response.json())
+                    //   .then(data => console.log(data))
+                    //   .catch(error => console.error('Error:', error));
+                    form.reset(); // Clear the form
+                    // Hide all error messages after successful submission
+                    form.querySelectorAll('.error-message').forEach(err => hideError(err));
+                } else {
+                    alert('Please correct the errors in the form.');
+                    // Scroll to the first error if desired
+                    const firstError = document.querySelector('.error-message.visible');
+                    if (firstError) {
+                        firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

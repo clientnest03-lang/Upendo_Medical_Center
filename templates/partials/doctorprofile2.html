@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Registration - Your Healthcare Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #007bff; /* Blue */
+            --primary-dark: #0056b3;
+            --secondary-color: #6c757d;
+            --bg-light: #f4f7f6;
+            --text-color: #333;
+            --border-color: #ced4da;
+            --input-bg: #fdfdfd;
+            --white: #ffffff;
+            --shadow-light: 0 6px 18px rgba(0, 0, 0, 0.08);
+            --danger-color: #dc3545;
+            --success-color: #28a745;
+            --progress-active: #007bff;
+            --progress-inactive: #e9ecef;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: var(--bg-light);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .registration-wizard-container {
+            background-color: var(--white);
+            border-radius: 12px;
+            box-shadow: var(--shadow-light);
+            padding: 40px;
+            max-width: 900px; /* Optimized width for wizard */
+            width: 90vw;
+            margin-top: 30px;
+            margin-bottom: 30px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        h2 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            font-weight: 700;
+        }
+
+        /* Progress Bar Styling */
+        .progress-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            position: relative;
+            padding: 0 10px;
+        }
+
+        .progress-bar::before {
+            content: '';
+            position: absolute;
+            height: 4px;
+            width: calc(100% - 20px);
+            background-color: var(--progress-inactive);
+            z-index: 0;
+            top: 50%;
+            left: 10px;
+            transform: translateY(-50%);
+        }
+
+        .progress-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .progress-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--progress-inactive);
+            color: var(--white);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 700;
+            margin-bottom: 8px;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+            font-size: 1.1em;
+            border: 2px solid var(--progress-inactive);
+        }
+
+        .progress-text {
+            font-size: 0.85em;
+            color: var(--secondary-color);
+            text-align: center;
+            transition: color 0.3s ease;
+        }
+
+        .progress-step.active .progress-circle {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            transform: scale(1.1);
+        }
+
+        .progress-step.active .progress-text {
+            color: var(--primary-color);
+            font-weight: 500;
+        }
+
+        .progress-step.completed .progress-circle {
+            background-color: var(--success-color);
+            border-color: var(--success-color);
+            transform: scale(1);
+        }
+
+        .progress-step.completed .progress-text {
+            color: var(--success-color);
+        }
+
+        /* Form Steps */
+        .form-step {
+            display: none; /* Hidden by default */
+        }
+
+        .form-step.active {
+            display: block; /* Show active step */
+        }
+
+        .form-section {
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 25px;
+            background-color: #fcfcfc;
+        }
+
+        .form-section h3 {
+            color: var(--primary-color);
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+            display: inline-block;
+            line-height: 1;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); /* 2-3 columns */
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-weight: 500;
+            color: var(--text-color);
+            font-size: 0.95em;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="email"],
+        .form-group input[type="tel"],
+        .form-group input[type="date"],
+        .form-group input[type="number"],
+        .form-group input[type="password"],
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1em;
+            background-color: var(--input-bg);
+            box-sizing: border-box;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+            outline: none;
+            background-color: var(--white);
+        }
+
+        .form-group select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 16px 12px;
+        }
+
+        /* Profile Picture Upload Styling */
+        .profile-picture-upload {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            margin-top: 10px;
+            grid-column: 1 / -1; /* Take full width in grid */
+        }
+
+        .profile-pic-preview {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background-color: #e9ecef;
+            border: 2px solid var(--border-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .profile-pic-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-pic-preview .default-icon {
+            font-size: 4em;
+            color: var(--secondary-color);
+        }
+
+        .upload-button {
+            padding: 10px 20px;
+            background-color: var(--primary-color);
+            color: var(--white);
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        .upload-button:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .file-input-hidden {
+            display: none;
+        }
+        /* End Profile Picture Upload Styling */
+
+        .checkbox-group {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary-color);
+        }
+
+        .checkbox-group label {
+            font-size: 0.9em;
+            color: var(--secondary-color);
+            cursor: pointer;
+        }
+
+        .checkbox-group label a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .checkbox-group label a:hover {
+            text-decoration: underline;
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: flex-end; /* Align buttons to the right */
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        button.action-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        button.action-btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+            color: #999999;
+            box-shadow: none;
+            transform: none;
+        }
+
+        button.next-btn, button.submit-btn {
+            background-color: var(--primary-color);
+            color: var(--white);
+        }
+
+        button.next-btn:not(:disabled):hover, button.submit-btn:not(:disabled):hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        button.prev-btn {
+            background-color: var(--secondary-color);
+            color: var(--white);
+        }
+
+        button.prev-btn:not(:disabled):hover {
+            background-color: #5a6268;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .error-message {
+            color: var(--danger-color);
+            font-size: 0.85em;
+            margin-top: 5px;
+            height: 18px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .error-message.visible {
+            opacity: 1;
+        }
+
+        /* Success Message at End */
+        .success-message {
+            text-align: center;
+            padding: 40px 20px;
+            font-size: 1.2em;
+            color: var(--success-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        .success-message i {
+            font-size: 4em;
+            color: var(--success-color);
+        }
+        .success-message button {
+            margin-top: 20px;
+            background-color: var(--success-color);
+            color: var(--white);
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: background-color 0.3s ease;
+        }
+        .success-message button:hover {
+            background-color: #218838;
+        }
+
+
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .progress-bar {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 15px;
+            }
+            .progress-bar::before {
+                display: none; /* Hide connecting line on small screens */
+            }
+            .progress-step {
+                flex-basis: 45%; /* Two steps per row */
+            }
+            .registration-wizard-container {
+                padding: 25px;
+                width: 95vw;
+            }
+            h2 {
+                font-size: 2em;
+            }
+            .form-section h3 {
+                font-size: 1.3em;
+            }
+            .form-grid {
+                grid-template-columns: 1fr; /* 1 column */
+            }
+            .button-group {
+                flex-direction: column; /* Stack buttons */
+                align-items: center; /* Center stacked buttons */
+                justify-content: center;
+            }
+            button.action-btn {
+                width: 100%; /* Full width buttons */
+            }
+        }
+
+        @media (max-width: 480px) {
+            body { padding: 10px; }
+            .registration-wizard-container {
+                padding: 20px 15px;
+                margin-top: 15px;
+                margin-bottom: 15px;
+                border-radius: 8px;
+            }
+            h2 { font-size: 1.6em; margin-bottom: 20px; }
+            .progress-circle { width: 35px; height: 35px; font-size: 1em;}
+            .progress-text { font-size: 0.75em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="registration-wizard-container">
+        <h2>Doctor Registration</h2>
+
+        <div class="progress-bar">
+            <div class="progress-step active" data-step="1">
+                <div class="progress-circle">1</div>
+                <div class="progress-text">Account</div>
+            </div>
+            <div class="progress-step" data-step="2">
+                <div class="progress-circle">2</div>
+                <div class="progress-text">Professional</div>
+            </div>
+            <div class="progress-step" data-step="3">
+                <div class="progress-circle">3</div>
+                <div class="progress-text">Practice</div>
+            </div>
+            <div class="progress-step" data-step="4">
+                <div class="progress-circle">4</div>
+                <div class="progress-text">Profile</div>
+            </div>
+        </div>
+
+        <form id="doctorRegistrationForm">
+            <div class="form-step active" id="step1">
+                <div class="form-section">
+                    <h3>Account Setup</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="regEmail">Email Address</label>
+                            <input type="email" id="regEmail" name="regEmail" required>
+                            <div id="regEmailError" class="error-message"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="regPassword">Password</label>
+                            <input type="password" id="regPassword" name="regPassword" required>
+                            <div id="regPasswordError" class="error-message"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="regConfirmPassword">Confirm Password</label>
+                            <input type="password" id="regConfirmPassword" name="regConfirmPassword" required>
+                            <div id="regConfirmPasswordError" class="error-message"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="regFirstName">First Name</label>
+                            <input type="text" id="regFirstName" name="regFirstName" required>
+                            <div id="regFirstNameError" class="error-message"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="regLastName">Last Name</label>
+                            <input type="text" id="regLastName" name="regLastName" required>
+                            <div id="regLastNameError" class="error-message"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="regPhone">Phone Number</label>
+                            <input type="tel" id="regPhone" name="regPhone" placeholder="+254 7XX XXX XXX" required>
+                            <div id="regPhoneError" class="error-message"></div>
+                        </div>
+
+                        <div class="checkbox-group full-width">
+                            <input type="checkbox" id="regTerms" name="regTerms" required>
+                            <label for="regTerms">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></label>
+                        </div>
+                        <div id="regTermsError" class="error-message full-width" style="text-align: center;"></div>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button type="button" class="action-btn next-btn" data-step-id="1">Next</button>
+                </div>
+            </div>
+
+            <div class="form-step" id="step2">
+                <div class="form-section">
+                    <h3>Professional Details</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="medicalLicense">Medical License Number</label>
+                            <input type="text" id="medicalLicense" name="medicalLicense" required>
+                            <div id="medicalLicenseError" class="error-message"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="specialty">Specialty</label>
+                            <select id="specialty" name="specialty" required>
+                                <option value="">Select Specialty</option>
+                                <option value="general_practice">General Practice</option>
+                                <option value="cardiology">Cardiology</option>
+                                <option value="pediatrics">Pediatrics</option>
+                                <option value="dermatology">Dermatology</option>
+                                <option value="neurology">Neurology</option>
+                                <option value="orthopedics">Orthopedics</option>
+                                <option value="surgery">Surgery</option>
+                                <option value="ophthalmology">Ophthalmology</option>
+                                <option value="psychiatry">Psychiatry</option>
+                                <option value="radiology">Radiology</option>
+                                <option value="internal_medicine">Internal Medicine</option>
+                                <option value="emergency_medicine">Emergency Medicine</option>
+                                <option value="anesthesiology">Anesthesiology</option>
+                                <option value="gastroenterology">Gastroenterology</option>
+                                <option value="endocrinology">Endocrinology</option>
+                            </select>
+                            <div id="specialtyError" class="error-message"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="yearsExperience">Years of Experience</label>
+                            <input type="number" id="yearsExperience" name="yearsExperience" min="0" max="70" required>
+                            <div id="yearsExperienceError" class="error-message"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="medicalSchool">Medical School</label>
+                            <input type="text" id="medicalSchool" name="medicalSchool" required>
+                            <div id="medicalSchoolError" class="error-message"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="graduationYear">Graduation Year</label>
+                            <input type="number" id="graduationYear" name="graduationYear" min="1950" max="2025" required>
+                            <div id="graduationYearError" class="error-message"></div>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="certifications">Certifications & Awards (Optional)</label>
+                            <textarea id="certifications" name="certifications" placeholder="List any additional certifications, fellowships, or awards"></textarea>
+                            <div id="certificationsError" class="error-message"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button type="button" class="action-btn prev-btn" data-step-id="2">Previous</button>
+                    <button type="button" class="action-btn next-btn" data-step-id="2">Next</button>
+                </div>
+            </div>
+
+            <div class="form-step" id="step3">
+                <div class="form-section">
+                    <h3>Practice Information</h3>
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label for="clinicName">Clinic / Hospital Name</label>
+                            <input type="text" id="clinicName" name="clinicName" required>
+                            <div id="clinicNameError" class="error-message"></div>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="clinicAddress">Clinic / Hospital Address</label>
+                            <input type="text" id="clinicAddress" name="clinicAddress" placeholder="Street Address, Building, Suite" required>
+                            <div id="clinicAddressError" class="error-message"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="city">City</label>
+                            <input type="text" id="city" name="city" required>
+                            <div id="cityError" class="error-message"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="county">State / County</label>
+                            <input type="text" id="county" name="county" required>
+                            <div id="countyError" class="error-message"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="postalCode">Postal Code</label>
+                            <input type="text" id="postalCode" name="postalCode" required>
+                            <div id="postalCodeError" class="error-message"></div>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="practiceHours">Practice Hours / Availability</label>
+                            <textarea id="practiceHours" name="practiceHours" placeholder="e.g., Mon-Fri: 9:00 AM - 5:00 PM, Sat: 9:00 AM - 1:00 PM (by appointment only)."></textarea>
+                            <div id="practiceHoursError" class="error-message"></div>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="servicesOffered">Services Offered</label>
+                            <textarea id="servicesOffered" name="servicesOffered" placeholder="List key services provided (e.g., ECG, Echocardiogram, Stress Testing, Angiography, Consultations for Hypertension, Heart Failure)."></textarea>
+                            <div id="servicesOfferedError" class="error-message"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button type="button" class="action-btn prev-btn" data-step-id="3">Previous</button>
+                    <button type="button" class="action-btn next-btn" data-step-id="3">Next</button>
+                </div>
+            </div>
+
+            <div class="form-step" id="step4">
+                <div class="form-section">
+                    <h3>Profile & Biography</h3>
+                    <div class="form-grid">
+                        <div class="profile-picture-upload full-width">
+                            <div class="profile-pic-preview">
+                                <img id="profileImagePreview" src="#" alt="Profile Picture" style="display: none;">
+                                <i id="defaultProfileIcon" class="fas fa-user-circle default-icon"></i>
+                            </div>
+                            <input type="file" id="profilePictureUpload" accept="image/jpeg, image/png" class="file-input-hidden">
+                            <label for="profilePictureUpload" class="upload-button">Upload Profile Picture</label>
+                            <div id="profilePictureError" class="error-message"></div>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="bio">Professional Biography</label>
+                            <textarea id="bio" name="bio" placeholder="Write a short professional biography. This will appear on your public profile. Max 500 characters."></textarea>
+                            <div id="bioError" class="error-message"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button type="button" class="action-btn prev-btn" data-step-id="4">Previous</button>
+                    <button type="submit" class="action-btn submit-btn">Complete Registration</button>
+                </div>
+            </div>
+
+            <div class="form-step" id="stepSuccess" style="text-align: center;">
+                <div class="success-message">
+                    <i class="fas fa-check-circle"></i>
+                    <h3>Registration Complete!</h3>
+                    <p>Your profile has been submitted for review. You will receive an email confirmation once it's approved.</p>
+                    <button type="button" onclick="window.location.href='doctor-dashboard.html';">Go to Dashboard</button>
+                    <p style="font-size: 0.9em; color: var(--secondary-color);">*(This button is a placeholder and would link to your actual dashboard)*</p>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('doctorRegistrationForm');
+            const formSteps = document.querySelectorAll('.form-step');
+            const progressSteps = document.querySelectorAll('.progress-step');
+            let currentStep = 0; // 0-indexed
+
+            const regPasswordInput = document.getElementById('regPassword');
+            const regConfirmPasswordInput = document.getElementById('regConfirmPassword');
+            const regTermsCheckbox = document.getElementById('regTerms');
+
+            const profilePictureUpload = document.getElementById('profilePictureUpload');
+            const profileImagePreview = document.getElementById('profileImagePreview');
+            const defaultProfileIcon = document.getElementById('defaultProfileIcon');
+
+            // --- Utility Functions for Validation ---
+            const showError = (element, message) => {
+                element.textContent = message;
+                element.classList.add('visible');
+            };
+
+            const hideError = (element) => {
+                element.textContent = '';
+                element.classList.remove('visible');
+            };
+
+            const isRequired = (value) => value.trim() !== '';
+            const isValidEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+            const isValidPhone = (value) => /^\+?[0-9\s()-]{7,20}$/.test(value); // Basic phone regex
+            const isPasswordStrong = (value) => value.length >= 8 && /[A-Z]/.test(value) && /[a-z]/.test(value) && /[0-9]/.test(value) && /[^A-Za-z0-9]/.test(value);
+            const passwordsMatch = () => regPasswordInput.value === regConfirmPasswordInput.value;
+
+            // --- Update UI for current step ---
+            const showStep = (stepIndex) => {
+                formSteps.forEach((step, index) => {
+                    step.classList.toggle('active', index === stepIndex);
+                });
+                progressSteps.forEach((pStep, index) => {
+                    pStep.classList.toggle('active', index === stepIndex);
+                    pStep.classList.toggle('completed', index < stepIndex);
+                });
+            };
+
+            // --- Validate current step before proceeding ---
+            const validateStep = (stepIndex) => {
+                let isValid = true;
+                const currentStepElement = formSteps[stepIndex];
+                const inputsInStep = currentStepElement.querySelectorAll('input:not([type="file"]), select, textarea');
+
+                inputsInStep.forEach(input => {
+                    const errorElement = document.getElementById(`${input.id}Error`);
+                    if (!errorElement) return;
+
+                    if (input.required && input.value.trim() === '') {
+                        showError(errorElement, `${input.previousElementSibling.textContent.replace(' (Optional)', '')} is required.`);
+                        isValid = false;
+                    } else if (input.type === 'email' && !isValidEmail(input.value)) {
+                        showError(errorElement, "Please enter a valid email address.");
+                        isValid = false;
+                    } else if (input.type === 'tel' && !isValidPhone(input.value)) {
+                        showError(errorElement, "Please enter a valid phone number.");
+                        isValid = false;
+                    } else if (input.id === 'regPassword') {
+                        if (!isPasswordStrong(input.value)) {
+                            showError(errorElement, "Password must be at least 8 chars, incl. uppercase, lowercase, number, and symbol.");
+                            isValid = false;
+                        } else {
+                             hideError(errorElement);
+                        }
+                    } else if (input.id === 'regConfirmPassword') {
+                        if (!passwordsMatch()) {
+                            showError(errorElement, "Passwords do not match.");
+                            isValid = false;
+                        } else {
+                            hideError(errorElement);
+                        }
+                    } else if (input.tagName === 'SELECT' && input.required && input.value === '') {
+                        showError(errorElement, `${input.previousElementSibling.textContent} is required.`);
+                        isValid = false;
+                    } else {
+                        hideError(errorElement);
+                    }
+                });
+
+                // Specific validation for checkboxes or file inputs not covered by general loop
+                if (stepIndex === 0) { // Step 1 specific validation
+                    if (!regTermsCheckbox.checked) {
+                        showError(document.getElementById('regTermsError'), "You must agree to the terms.");
+                        isValid = false;
+                    } else {
+                        hideError(document.getElementById('regTermsError'));
+                    }
+                }
+
+                if (stepIndex === 3) { // Step 4 specific validation for profile picture (optional but good to check size/type if uploaded)
+                    const errorElement = document.getElementById('profilePictureError');
+                    const file = profilePictureUpload.files[0];
+                    if (file) {
+                        if (!file.type.startsWith('image/')) {
+                            showError(errorElement, "File must be an image (JPG, PNG).");
+                            isValid = false;
+                        } else if (file.size > 2 * 1024 * 1024) { // 2MB limit
+                            showError(errorElement, "Image is too large (max 2MB).");
+                            isValid = false;
+                        } else {
+                            hideError(errorElement);
+                        }
+                    } else {
+                        hideError(errorElement); // No file uploaded, no error
+                    }
+                }
+
+                return isValid;
+            };
+
+            // --- Navigation Buttons ---
+            document.querySelectorAll('.next-btn').forEach(button => {
+                button.addEventListener('click', () => {
+                    if (validateStep(currentStep)) {
+                        currentStep++;
+                        showStep(currentStep);
+                        window.scrollTo({ top: 0, behavior: 'smooth' }); // Scroll to top
+                    } else {
+                        alert('Please fill in all required fields and correct any errors before proceeding.');
+                         const firstError = formSteps[currentStep].querySelector('.error-message.visible');
+                         if (firstError) {
+                             firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                         }
+                    }
+                });
+            });
+
+            document.querySelectorAll('.prev-btn').forEach(button => {
+                button.addEventListener('click', () => {
+                    currentStep--;
+                    showStep(currentStep);
+                    window.scrollTo({ top: 0, behavior: 'smooth' }); // Scroll to top
+                });
+            });
+
+            // --- Profile Picture Preview Logic ---
+            profilePictureUpload.addEventListener('change', (event) => {
+                const file = event.target.files[0];
+                const errorElement = document.getElementById('profilePictureError');
+
+                if (file) {
+                    if (!file.type.startsWith('image/')) {
+                        showError(errorElement, "Please upload an image file (JPG, PNG).");
+                        profileImagePreview.style.display = 'none';
+                        defaultProfileIcon.style.display = 'block';
+                        return;
+                    }
+                    if (file.size > 2 * 1024 * 1024) { // Max 2MB
+                        showError(errorElement, "Image file is too large (max 2MB).");
+                        profileImagePreview.style.display = 'none';
+                        defaultProfileIcon.style.display = 'block';
+                        return;
+                    }
+
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        profileImagePreview.src = e.target.result;
+                        profileImagePreview.style.display = 'block';
+                        defaultProfileIcon.style.display = 'none';
+                        hideError(errorElement);
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    profileImagePreview.style.display = 'none';
+                    defaultProfileIcon.style.display = 'block';
+                    hideError(errorElement);
+                }
+            });
+
+
+            // --- Final Form Submission ---
+            form.addEventListener('submit', (event) => {
+                event.preventDefault(); // Prevent default browser submission
+
+                if (validateStep(currentStep)) {
+                    // Collect all form data
+                    const formData = new FormData(form);
+                    const data = {};
+                    for (let [key, value] of formData.entries()) {
+                        data[key] = value;
+                    }
+
+                    // Handle file separately if needed
+                    if (profilePictureUpload.files.length > 0) {
+                        data['profilePicture'] = profilePictureUpload.files[0].name; // Just send name for demo
+                        // In a real app, you'd handle file upload to server
+                    } else {
+                        data['profilePicture'] = null;
+                    }
+
+                    console.log('Form Data Collected:', data);
+                    alert('Registration Complete! Data logged to console. Redirecting to Dashboard.');
+
+                    // Simulate API call to backend for registration
+                    // fetch('/api/register-doctor', {
+                    //     method: 'POST',
+                    //     body: JSON.stringify(data),
+                    //     headers: { 'Content-Type': 'application/json' }
+                    // })
+                    // .then(response => response.json())
+                    // .then(result => {
+                    //     if (result.success) {
+                            showStep(formSteps.length - 1); // Show success message step
+                    //     } else {
+                    //         alert('Registration failed: ' + result.message);
+                    //     }
+                    // })
+                    // .catch(error => {
+                    //     console.error('Error during registration:', error);
+                    //     alert('An error occurred during registration. Please try again.');
+                    // });
+
+                } else {
+                    alert('Please complete all required fields and correct any errors in the current step.');
+                     const firstError = formSteps[currentStep].querySelector('.error-message.visible');
+                     if (firstError) {
+                         firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                     }
+                }
+            });
+
+            showStep(currentStep); // Initialize form to first step
+        });
+    </script>
+</body>
+</html>

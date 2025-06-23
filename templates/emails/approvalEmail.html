@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body{
+            font-size: large;
+        }
+        b{
+          font-size: larger;
+          font-weight: 800;  
+        }
+        h1{
+            color:rgb(0, 153, 255);
+        }
+    </style>
+</head>
+<body>
+    <div>
+        <h1>Upendo Medical Center</h1>
+        <br><br>
+        <h3>Hello {{name}}</h3> 
+
+        <h2>You have been approved</h2>
+        <p>Welcome on board Dr. {{ name }}</p>
+        <p>You have been successfully approved by the admin for login.</p>
+        <p>Please click the link below to login to your Doctor's dashboard
+        </p>
+        <a href="{{ link }}" style="display: inline-block; padding: 10px 20px; background-color: #4CAF50; color: white; text-decoration: none; border-radius: 5px;">Login</a>
+    </div>
+</body>
+</html>

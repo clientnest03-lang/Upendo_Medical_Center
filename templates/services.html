@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Upendo Medical Doctor Dashboard</title>
+<style>
+  /* Reset & base */
+  * {
+    box-sizing: border-box;
+  }
+  body, html {
+    margin: 0; padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f4f7fa;
+    color: #333;
+    height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Wrapper for sidebar + main */
+  .wrapper {
+    display: flex;
+    height: 100vh;
+    transition: margin-left 0.3s ease;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 220px;
+    background-color: #fff;
+    box-shadow: 2px 0 5px rgb(0 0 0 / 0.1);
+    padding: 1.5rem 1.2rem;
+    flex-shrink: 0;
+    position: fixed;
+    top: 0; bottom: 0; left: 0;
+    overflow-y: auto;
+    transform: translateX(0);
+    transition: transform 0.3s ease;
+    z-index: 1001;
+  }
+  .sidebar.hide {
+    transform: translateX(-100%);
+  }
+  .sidebar h1 {
+    margin-top: 0;
+    /* margin-bottom: 2rem; */
+    font-size: 1.5rem;
+    color: #007bff;
+  }
+/* 
+  .sidebar h2{
+    fon
+  } */
+
+  .sidebar nav a {
+    display: block;
+    margin: 0.7rem 0;
+    color: #333;
+    text-decoration: none;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 10px;
+    width: 120%;
+    border-radius: 10px;
+  }
+
+  .sidebar nav{
+    width: 100%;
+  }
+
+  .sidebar nav a:hover {
+    color: #f4f7fa;
+    background:#007bff;
+    transition: background 0.75s;
+  }
+  .sidebar .logout {
+    margin-top: 2rem;
+    color: red;
+    cursor: pointer;
+  }
+
+  /* Overlay */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0,0,0,0.3);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    z-index: 1000;
+  }
+  .overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Main content */
+  main {
+    flex-grow: 1;
+    margin-left: 220px;
+    padding: 1.5rem 2rem;
+    transition: margin-left 0.3s ease;
+  }
+  main.full {
+    margin-left: 0;
+  }
+
+  /* Toggle button */
+  #toggleBtn {
+    display: none;
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    z-index: 1100;
+    background: #007bff;
+    border: none;
+    color: white;
+    padding: 0.5rem 0.8rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1.1rem;
+  }
+
+  /* Highlights cards */
+  .highlights {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+  .highlight-card {
+    background: white;
+    flex: 1 1 180px;
+    min-width: 140px;
+    padding: 1rem 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.1);
+    text-align: center;
+  }
+  .highlight-card h2 {
+    margin: 0;
+    font-size: 2rem;
+    color: #007bff;
+  }
+  .highlight-card p {
+    margin: 0.4rem 0 0;
+    font-weight: 600;
+    color: #555;
+  }
+
+  /* Table container */
+  .overview {
+    background: white;
+    padding: 1.2rem 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.1);
+  }
+  .overview h3 {
+    margin-top: 0;
+    margin-bottom: 1rem;
+    color: #222;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+  thead {
+    background: #f0f4f8;
+  }
+  th, td {
+    text-align: left;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #ddd;
+  }
+  tbody tr:hover {
+    background-color: #eef6ff;
+  }
+
+  /* Responsive table for small screens */
+  @media (max-width: 785px) {
+    #toggleBtn {
+      display: block;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0; bottom: 0; left: 0;
+      transform: translateX(-100%);
+      width: 220px;
+      box-shadow: 3px 0 7px rgb(0 0 0 / 0.2);
+    }
+    .sidebar.show {
+      transform: translateX(0);
+    }
+
+    main {
+      margin-left: 0;
+      padding: 1.5rem 1rem;
+    }
+
+    .wrapper {
+      display: block;
+    }
+  }
+
+  .home_link{
+    text-decoration: none;
+  }
+  .service_section{
+    max-width: 1200px;
+    margin: auto;
+    padding: 10px 10px;
+    }
+
+.service_section .content{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap:32px;
+    padding:20px 0;
+}
+
+.service{
+    box-shadow: 2px 2px 5px black;
+    border-radius: 10px;
+}
+.service p{
+    padding: 0 10px;
+}
+
+.service h3 {
+    color: rgb(0, 119, 255);
+}
+
+.service img{
+    width: 100%;
+    max-width: 100%;
+    aspect-ratio: 1/1;
+    height: auto;
+    object-fit: cover;
+    border-top-right-radius: 10px;
+    border-top-left-radius: 10px;
+}
+
+.no_service{
+    padding:10px;
+    font-size: 1.2rem;
+    box-shadow: 2px 2px 5px black;
+    border-radius:  10px;
+    text-align: center;
+}
+
+
+    .main {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      backdrop-filter: blur(20px);
+      height: 80dvh;
+      position: fixed;
+      left:0;
+      top:0;
+      right: 0;
+      height: 100dvh;
+      z-index: 1001;
+      display: none;
+    }
+
+
+    .container {
+      background: #ffffff;
+      padding: 3rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      max-width: 450px;
+      width: 100%;
+      line-height: 30px;
+    }
+
+    h3{
+        text-align: center;
+        font-size: 1.5rem;
+        color:rgb(0, 140, 255);
+    }
+
+    h1 {
+      font-size: 2rem;
+      color: #333;
+      margin-bottom: 1rem;
+    }
+
+
+    form input, textarea{
+        width: 100%;
+        padding: 10px 2px;
+        border-radius: 10px;
+        border: 2px solid;
+        font-size:large;
+    }
+
+    form .button{
+       display: flex;
+       align-items: center;
+       justify-content: center; 
+    }
+    form button{
+        padding: 10px 20px;
+        font-size: inherit;
+        border-radius: 10px;
+        outline: none;
+        border: none;
+        background: rgb(0, 140, 255);
+        color: aliceblue;
+        cursor: pointer;
+    }
+
+    #success{
+        position: fixed;
+        top: -100%;
+    }
+
+    .success{
+        position: fixed;
+        top: -100%;
+        padding: 20px;
+        text-align: center;
+        font-size: 1.2rem;
+        background: rgb(0, 130, 216);
+        color: aliceblue;
+        border-radius: 10px;
+        margin: auto;
+        z-index: 1001;
+    }
+
+    .error{
+        position: fixed;
+        top: -100%;
+        padding: 20px;
+        text-align: center;
+        font-size: 1.2rem;
+        background: red;
+        color: aliceblue;
+        border-radius: 10px;
+        margin: auto;
+        z-index: 1001;
+    }
+    .success_cover{
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .Y_Nbtn{
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .Y_Nbtn button{
+        padding: 10px 20px;
+        font-size: 1rem;
+        border: none;
+        border-radius: 10px;
+        color: aliceblue;
+        margin:10px;
+    }
+    .Y_Nbtn .yes{
+        background: green;
+    }
+    .Y_Nbtn .no{
+        background: grey;
+    }
+
+    .message_animation{
+        animation-name: pullDownMsg;
+        animation-timing-function: linear;
+        animation-duration: 0.75s;
+        animation-fill-mode: forwards;
+    }
+
+    .message_animation_error{
+        animation-name: errormessage;
+        animation-timing-function: linear;
+        animation-duration: 0.75s;
+        animation-fill-mode: forwards;
+    }
+    @keyframes errormessage {
+        from{
+            top:-100%
+        }
+        to{
+            top:5%;
+        }
+    }
+    @keyframes pullDownMsg {
+        from{
+            top:-100%;
+        }
+        to{
+            top:5%;
+        }
+    }
+    .exit{
+        font-size: 2.5rem;
+        background: red;
+        border: none;
+        outline: none;
+        border-radius: 10px;
+        position: absolute;
+        top: 5px;
+        right:5px;
+        color: aliceblue;
+        cursor: pointer;
+    }
+
+    .main-content{
+        position: relative;
+    }
+    .addservice{
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .addservice button{
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-size: 1.5rem;
+        color: aliceblue;
+        border: none;
+        outline: none;
+        background:#029fc7;
+        cursor: pointer;
+    }
+
+    .action-buttons{
+        width: 100%;
+        height: 100%;
+        position:absolute;
+        display: flex;
+        flex-direction: column;
+        align-items:center;
+        justify-content: center;
+        gap: 20px;
+        top:0;
+        background: rgba(128, 128, 128, 0.13);
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    .action-buttons:hover{
+        opacity: 1;
+        transition:0.85s;
+    }
+
+    .action-buttons button{
+        padding:10px;
+        font-size: 1.2rem;
+        color:aliceblue;
+        border: none;
+        outline: none;
+        border-radius: 10px;
+        width: 50%;
+        cursor: pointer;
+    }
+
+    .action-buttons .delete{
+        display: block;
+        background: red;
+        text-decoration: none;
+        border-radius: 10px;
+    }
+
+    .action-buttons .Edit{
+        text-decoration: none;
+        padding: 10px;
+        display: block;
+        border-radius: 10px;
+        background: grey;
+    }
+
+    .service{
+        position: relative;
+    }
+
+    .sidebar::-webkit-scrollbar{
+        display: none;
+    }
+
+    body::-webkit-scrollbar{
+        width: 4px;
+    }
+    body::-webkit-scrollbar-thumb{
+        background: rgb(0, 140, 255);
+        border-radius: 10px;
+    }
+
+</style>
+</head>
+<body>
+
+  <div class="success_cover">
+    <div id="success">
+        <div class="content">
+            {% for message in messages %}
+            <p class="message">{{ message }}</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+
+
+
+<div class="main">
+    <div class="main-content">
+        <button type="button" class="exit" onclick="unviewform()">&times;</button>
+        <form action="{% url 'Services' %}" method="post" class="container" enctype="multipart/form-data">
+        {% csrf_token %}
+            <h3>Add The hospital Services</h3>
+            <label for="service_image">
+                Service image
+            </label>
+            <input type="file" id="service_image" name="service_image" required>
+            <br>
+            <label for="service_title">
+                Service title
+            </label>
+            <input type="text" name="service_title" id="service_title" required>
+            <br>
+            <label for="service_description">Service Description</label>
+            <textarea name="service_description" id="service_description" required></textarea>
+
+            <div class="button">
+                <button type="submit">Add Service</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<button id="toggleBtn" aria-label="Toggle sidebar">&#9776;</button>
+
+<div class="wrapper">
+  {% include 'AdminsBase.html' %}
+
+
+  <main id="mainContent" tabindex="-1">
+    <section class="highlights" aria-label="Dashboard summary">
+      <div class="highlight-card">
+        <h2>{{ services_count }}</h2>
+        <p>Services</p>
+      </div>
+
+      <div class="addservice">
+        <button class="addservicebtn" onclick="viewform()">Add Service</button>
+      </div>
+    </section>
+
+    {% if services %}
+        <section class="service_section" id="services">
+            <div class="title">
+                <h2>Upendo medical Center Services</h2>
+            </div>
+            <div class="content">
+                {% for service in services reversed %}
+                <div class="service">
+                        <div class="action-buttons">
+                            <a href="{% url 'delete_service' service.id %}" class="delete">
+                                <button  class="delete" >Delete</button>
+                            </a>
+                            <a href="" class="Edit">
+                                <button  class="Edit" >Edit</button>
+                            </a>
+                        </div>
+                    <img src="{{ service.service_image.url }}" alt="Maternity & Child Health" srcset="">
+                    <div class="service_description">
+                        <h3>{{service.service_title}}</h3>
+                        <p>
+                            {{ service.service_description }}
+                        </p>
+                    </div>
+                </div> 
+                {% endfor %}
+            </div>
+        </section>
+    {% else %}
+        <div class="no_service">
+            There are No services offered
+        </div>
+    {% endif %}
+  </main>
+
+  </div>
+
+<div class="overlay" id="overlay"></div>
+
+</body>
+
+<script>
+  const toggleBtn = document.getElementById('toggleBtn');
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('overlay');
+  const mainContent = document.getElementById('mainContent');
+  const emergency = document.querySelector('.emergency h2');
+  const emergency2 = document.querySelector('.emergency');
+
+
+  function toggleSidebar() {
+    sidebar.classList.toggle('show');
+    overlay.classList.toggle('active');
+  }
+
+  toggleBtn.addEventListener('click', () => {
+    toggleSidebar();
+    // For accessibility, focus on sidebar when opened
+    if(sidebar.classList.contains('show')){
+      sidebar.focus();
+    }
+  });
+
+  overlay.addEventListener('click', toggleSidebar);
+
+  // Optional: close sidebar on link click (for mobile)
+  sidebar.querySelectorAll('nav a').forEach(link => {
+    link.addEventListener('click', () => {
+      if(window.innerWidth <= 785){
+        toggleSidebar();
+      }
+    });
+  });
+
+  // Accessibility: focus main content on load
+  mainContent.focus();
+
+    const message = document.querySelector('.message')
+    const success = document.querySelector('#success')
+    const YesOrNoBtn = document.querySelector('.Y_Nbtn')
+    const addServiceBTN = document.querySelector('.addservicebtn')
+    const FormDisplay = document.querySelector('.main')
+    const exit = document.querySelector('.exit')
+    if(message !== null){
+        if (message.textContent == 'Sorry the But the service Already exists!!'){
+            success.classList.add('message_animation_error')
+            setTimeout(() => {
+                success.classList.remove('message_animation_error')
+            }, 5000);
+            success.classList.remove('success')
+            success.classList.add('error')
+            YesOrNoBtn.style.display = 'none'
+        }
+        else{
+            success.classList.add('message_animation')
+            setTimeout(() => {
+                success.classList.remove('message_animation')
+            }, 5000);
+            success.classList.add('success')
+            success.classList.remove('error')
+            YesOrNoBtn.style.display = 'flex'
+        }
+    }else{
+        success.classList.remove('message_animation')
+    }
+
+    function viewform() {
+        FormDisplay.style.display = 'flex'
+    }
+    function unviewform(){
+         FormDisplay.style.display = 'none'
+    }
+
+    
+</script>
+
+</html>

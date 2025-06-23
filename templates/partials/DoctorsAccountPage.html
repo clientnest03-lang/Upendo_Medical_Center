@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dr. John Doe - Cardiologist | Your Healthcare Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #007bff; /* Blue */
+            --primary-dark: #0056b3;
+            --secondary-color: #6c757d;
+            --bg-light: #f4f7f6;
+            --text-color: #333;
+            --white: #ffffff;
+            --card-bg: #fff;
+            --shadow-light: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --border-color: #e0e0e0;
+            --accent-green: #28a745;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: var(--bg-light);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .doctor-profile-wrapper {
+            background-color: var(--white);
+            border-radius: 12px;
+            box-shadow: var(--shadow-light);
+            padding: 40px;
+            max-width: 900px;
+            width: 90vw;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid var(--border-color);
+            flex-wrap: wrap; /* Allow wrapping on small screens */
+            justify-content: center; /* Center items when wrapped */
+            text-align: center; /* Center text for wrapped items */
+        }
+
+        .profile-picture {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 5px solid var(--primary-color);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            flex-shrink: 0; /* Prevent shrinking on smaller screens */
+        }
+
+        .profile-picture img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .doctor-info {
+            flex-grow: 1; /* Allow info to take available space */
+        }
+
+        .doctor-info h1 {
+            margin: 0 0 5px;
+            font-size: 2.5em;
+            color: var(--primary-color);
+            line-height: 1.2;
+        }
+
+        .doctor-info p {
+            margin: 0 0 10px;
+            font-size: 1.2em;
+            color: var(--secondary-color);
+            font-weight: 500;
+        }
+
+        .doctor-info .location {
+            font-size: 1em;
+            color: #555;
+            margin-top: 5px;
+        }
+
+        .book-appointment-btn {
+            background-color: var(--accent-green);
+            color: var(--white);
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 20px;
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .book-appointment-btn:hover {
+            background-color: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Profile Details Sections */
+        .profile-sections-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr; /* Main content left, sidebar content right */
+            gap: 30px;
+        }
+
+        .main-details-column {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .sidebar-details-column {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .profile-section {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: var(--shadow-light);
+        }
+
+        .profile-section h3 {
+            color: var(--primary-color);
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+            display: inline-block;
+        }
+
+        .profile-section p {
+            line-height: 1.8;
+            margin-bottom: 15px;
+            color: #555;
+        }
+
+        .profile-section ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .profile-section ul li {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            color: #444;
+        }
+
+        .profile-section ul li i {
+            color: var(--primary-color);
+            font-size: 1.1em;
+            margin-top: 2px; /* Adjust for icon alignment */
+        }
+
+        /* Specific section styling */
+        .education-list li, .contact-list li, .hours-list li {
+            padding-bottom: 8px;
+            border-bottom: 1px dashed #f0f0f0;
+        }
+        .education-list li:last-child, .contact-list li:last-child, .hours-list li:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .services-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .service-tag {
+            background-color: var(--primary-color);
+            color: var(--white);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .profile-header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            .doctor-info {
+                text-align: center;
+            }
+            .doctor-info h1 {
+                font-size: 2em;
+            }
+            .doctor-info p {
+                font-size: 1.1em;
+            }
+            .profile-sections-grid {
+                grid-template-columns: 1fr; /* Stack columns vertically */
+            }
+            .doctor-profile-wrapper {
+                padding: 25px;
+                width: 95vw;
+            }
+            .profile-section {
+                padding: 20px;
+            }
+            .profile-section h3 {
+                font-size: 1.3em;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body { padding: 10px; }
+            .doctor-profile-wrapper {
+                padding: 15px;
+                border-radius: 8px;
+            }
+            .profile-header {
+                gap: 15px;
+            }
+            .profile-picture {
+                width: 120px;
+                height: 120px;
+            }
+            .doctor-info h1 {
+                font-size: 1.8em;
+            }
+            .doctor-info p {
+                font-size: 1em;
+            }
+            .book-appointment-btn {
+                padding: 12px 20px;
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="doctor-profile-wrapper">
+        <div class="profile-header">
+            <div class="profile-picture">
+                <img src="https://via.placeholder.com/200/007bff/ffffff?text=Dr.+John+Doe" alt="Dr. John Doe">
+            </div>
+            <div class="doctor-info">
+                <h1>Dr. John Doe</h1>
+                <p>Cardiologist</p>
+                <div class="location">
+                    <i class="fas fa-map-marker-alt"></i> Nairobi, Kiambu County, Kenya
+                </div>
+                <a href="#" class="book-appointment-btn" onclick="alert('Redirecting to booking page for Dr. John Doe!');">Book Appointment</a>
+            </div>
+        </div>
+
+        <div class="profile-sections-grid">
+            <div class="main-details-column">
+                <div class="profile-section">
+                    <h3>About Dr. Doe</h3>
+                    <p>Dr. John Doe is a highly respected and experienced Cardiologist dedicated to providing exceptional heart care. With over 15 years of clinical practice, Dr. Doe specializes in the diagnosis and treatment of various cardiovascular conditions, including hypertension, coronary artery disease, heart failure, and arrhythmias.</p>
+                    <p>He is committed to patient-centered care, employing the latest diagnostic tools and treatment modalities to ensure the best possible outcomes. Dr. Doe believes in empowering his patients through education, helping them understand their conditions and actively participate in their treatment plans. He regularly attends international conferences and workshops to stay at the forefront of cardiac medicine.</p>
+                </div>
+
+                <div class="profile-section">
+                    <h3>Services Offered</h3>
+                    <div class="services-tags">
+                        <span class="service-tag">ECG (Electrocardiogram)</span>
+                        <span class="service-tag">Echocardiogram</span>
+                        <span class="service-tag">Stress Testing</span>
+                        <span class="service-tag">Angiography</span>
+                        <span class="service-tag">Heart Failure Management</span>
+                        <span class="service-tag">Hypertension Treatment</span>
+                        <span class="service-tag">Arrhythmia Management</span>
+                        <span class="service-tag">Cardiac Consultations</span>
+                        <span class="service-tag">Cholesterol Management</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-details-column">
+                <div class="profile-section">
+                    <h3>Contact & Location</h3>
+                    <ul class="contact-list">
+                        <li><i class="fas fa-clinic-medical"></i> <strong>Clinic:</strong> Nairobi Cardiology Clinic</li>
+                        <li><i class="fas fa-map-marked-alt"></i> <strong>Address:</strong> Suite 101, ABC Medical Center, Upper Hill, Nairobi</li>
+                        <li><i class="fas fa-phone-alt"></i> <strong>Phone:</strong> +254 712 345 678</li>
+                        <li><i class="fas fa-envelope"></i> <strong>Email:</strong> john.doe@example.com</li>
+                    </ul>
+                </div>
+
+                <div class="profile-section">
+                    <h3>Education & Qualifications</h3>
+                    <ul class="education-list">
+                        <li><i class="fas fa-graduation-cap"></i> M.B.Ch.B. - University of Nairobi Medical School (2005)</li>
+                        <li><i class="fas fa-award"></i> Board Certified in Cardiology</li>
+                        <li><i class="fas fa-certificate"></i> Fellow of the American College of Cardiology (FACC)</li>
+                        <li><i class="fas fa-id-card"></i> Medical License No: MDL-567890</li>
+                        <li><i class="fas fa-calendar-alt"></i> Practicing Since: 2008</li>
+                    </ul>
+                </div>
+
+                <div class="profile-section">
+                    <h3>Practice Hours</h3>
+                    <ul class="hours-list">
+                        <li><i class="fas fa-clock"></i> <strong>Mon - Fri:</strong> 9:00 AM - 5:00 PM</li>
+                        <li><i class="fas fa-clock"></i> <strong>Sat:</strong> 9:00 AM - 1:00 PM (by appointment)</li>
+                        <li><i class="fas fa-calendar-times"></i> <strong>Sun:</strong> Closed</li>
+                    </ul>
+                </div>
+
+                </div>
+        </div>
+    </div>
+
+    <script>
+        // Simple script to handle dummy "Book Appointment" click
+        document.querySelector('.book-appointment-btn').addEventListener('click', function(e) {
+            e.preventDefault(); // Stop the default link behavior
+            // In a real application, this would redirect to a booking form or calendar
+            alert('Initiating booking process for Dr. John Doe!');
+            // window.location.href = 'booking-page.html?doctor=john-doe';
+        });
+
+        // Optional: Dynamically load doctor data if you have it
+        // const doctorData = {
+        //     name: "Dr. Jane Doe",
+        //     specialty: "Pediatrician",
+        //     location: "Rungiri, Kiambu County, Kenya",
+        //     bio: "Dr. Jane Doe is a dedicated pediatrician...",
+        //     // ... more data
+        // };
+
+        // function populateProfile(data) {
+        //     document.querySelector('.doctor-info h1').textContent = data.name;
+        //     document.querySelector('.doctor-info p').textContent = data.specialty;
+        //     document.querySelector('.location').textContent = data.location;
+        //     // Update other fields accordingly
+        // }
+
+        // // Call populateProfile(doctorData) if you have actual data
+    </script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Awaiting Approval</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f0f4f8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      text-align: center;
+    }
+
+    .container {
+      background: #ffffff;
+      padding: 3rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      max-width: 450px;
+      width: 100%;
+    }
+
+    h1 {
+      font-size: 2rem;
+      color: #333;
+      margin-bottom: 1rem;
+    }
+
+    p {
+      font-size: 1rem;
+      color: #666;
+    }
+
+    .spinner {
+      margin: 2rem auto;
+      width: 50px;
+      height: 50px;
+      border: 6px solid #ddd;
+      border-top: 6px solid #5c8df6;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0%   { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* @media (prefers-color-scheme: dark) {
+      body {
+        background: #121212;
+      }
+
+      .container {
+        background: #1e1e1e;
+        color: #eee;
+      }
+
+      h1 {
+        color: #f0f0f0;
+      }
+
+      p {
+        color: #aaa;
+      }
+
+      .spinner {
+        border: 6px solid #444;
+        border-top: 6px solid #5c8df6;
+      }
+    } */
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="spinner"></div>
+    <h1>Awaiting Admin Approval</h1>
+    <p>Your account has been created successfully.<br>Please wait while an administrator approves your access.</p>
+  </div>
+
+</body>
+</html>

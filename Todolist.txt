@@ -1,0 +1,18 @@
+1. DONE Add the view and delete services for the admin
+2. DONE fix the emailing of the approved user the (splitin error)
+        {
+            this error was caused by not adding the render_to_string function tonthe html_content i was to use as the email template.
+            I have learnt that i can get as specific user's details using relative_names and  their user id for instance :
+            def viewDoctor(request, doctor)
+                doctor = user.objects.get(id = doctor)
+                doctor_bookings_count = doctor.booking.all().count()
+        }
+3. DONE Add the viewdoctor functionalty to the admin 
+4. DONE  Add replace the maping of the user with a googlemap iframe to better locate the call of distress in the emergency infomation [instead of using the leafleet i will use google maps iframe.]
+5. Add the create profile before the doctor gets to the dashboard. And enable the admin to view a particular doctor's pending detials.
+6. Add the Edit services feature 
+6. Add the "Add Doctor" function for the admin where the admin will be able to add a doctor to his hospital.
+7. Add the phone number as part of the credentials of the doctors registration.
+8. Add the settings page for both doctors and the admin where they will be able to change their credentials like: the passwords, profile pictures, Username, email, phone number
+9. Introduce websockets 
+10. add the chat functionalty for all the doctors where all the doctors can talk to each other and also create a group for themselves. But there will be two types of Groups that will be the default 1. The admin group which only the admin will be able to send messages and the doctors will only be able to view (This will be mostly for announcemnet for special occassions.) 2. A group for all the doctor and also the admin ( they can all contribute to the group.) Note: this is where i will also add Webrtc to the mix for video calls and group vedio calls(this will be if the all the hospitals staff wants to have a meeting.)

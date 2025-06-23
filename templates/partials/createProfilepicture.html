@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Profile Picture</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #007bff; /* Blue */
+            --secondary-color: #6c757d; /* Gray */
+            --border-color: #e0e0e0;
+            --text-color: #333;
+            --light-bg: #f8f9fa;
+            --white: #ffffff;
+            --shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: var(--light-bg);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center; /* Center vertically on page */
+            min-height: 100vh;
+        }
+
+        .profile-pic-container {
+            background-color: var(--white);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            padding: 30px;
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            font-weight: 500;
+            font-size: 2em;
+        }
+
+        /* The main module containing preview and the sliding upload area */
+        .profile-upload-module {
+            position: relative;
+            width: 300px;
+            height: 350px; /* Fixed height for consistent hover interaction */
+            margin: 0 auto 30px auto;
+            background-color: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden; /* Crucial for controlling children's visibility */
+            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+            transition: box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding-top: 30px; /* Padding for the preview from the top of the module */
+            box-sizing: border-box;
+        }
+
+        .profile-upload-module:hover {
+            box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+        }
+
+        /* The circular image preview area */
+        .image-preview {
+            width: 200px;
+            height: 200px;
+            border: 1px solid var(--border-color);
+            background-color: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            border-radius: 50%;
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.1);
+            z-index: 1; /* Below the initial drag-drop-area */
+            position: relative;
+        }
+
+        .image-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            border-radius: 50%;
+        }
+
+        /* The upload section: initially visible, covers preview */
+        .drag-drop-area {
+            position: absolute;
+            /* Start positioned exactly over the preview area */
+            top: 30px; /* Matches padding-top of parent module */
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%; /* Matches height of image-preview */
+            background-color: var(--white); /* Solid background to cover preview */
+            border: 2px dashed var(--border-color); /* Initial dashed border */
+            border-radius: 8px; /* Match module */
+            text-align: center;
+            cursor: pointer;
+            transition: opacity 0.4s ease, background-color 0.4s ease, border-color 0.4s ease;
+            opacity: 1; /* Fully visible initially */
+            pointer-events: auto; /* Always clickable */
+            z-index: 2; /* On top of preview initially */
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Styling for children of drag-drop-area */
+        .upload-icon {
+            font-size: 3.5em;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            transition: opacity 0.3s ease;
+        }
+
+        .drag-drop-area p {
+            margin: 8px 0;
+            color: var(--secondary-color);
+            transition: opacity 0.3s ease;
+        }
+
+        .file-types {
+            font-size: 0.8em;
+            color: #888;
+            margin-top: 10px;
+            transition: opacity 0.3s ease;
+        }
+
+        .drag-drop-area .btn-primary {
+            margin-top: 10px; /* Space above button in initial state */
+            opacity: 1; /* Ensure button is always visible by default */
+            transition: opacity 0.3s ease;
+        }
+
+        /* --- Buttons Styling (General) --- */
+        .btn {
+            display: inline-block;
+            padding: 10px 25px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            border: none;
+            font-size: 1em;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background-color: #0056b3;
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            color: var(--white);
+            margin-left: 15px;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        .btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+            color: #999999;
+        }
+
+        .actions {
+            margin-top: 25px;
+        }
+
+        /* --- State AFTER image is uploaded (.has-image class on .profile-upload-module) --- */
+        .profile-upload-module.has-image .drag-drop-area {
+            opacity: 0; /* Make the entire drag-drop-area transparent */
+            background-color: transparent; /* Ensure background is transparent */
+            border-color: transparent; /* Hide the dashed border */
+            /* Keep pointer-events: auto; so the transparent area is still clickable/draggable */
+        }
+
+        /* Hide icon, main text, and file-types text when .has-image is active */
+        .profile-upload-module.has-image .drag-drop-area .upload-icon,
+        .profile-upload-module.has-image .drag-drop-area p { /* This covers all <p> elements including file-types */
+            opacity: 0;
+            pointer-events: none; /* Make these elements unclickable */
+        }
+
+        /* Ensure the 'Browse Files' button remains visible and clickable */
+        .profile-upload-module.has-image .drag-drop-area label {
+            opacity: 0.9; /* Force opacity to 1 */
+            pointer-events: auto; /* Ensure it's clickable */
+            margin-top: 0; /* Adjust margin if needed to center the button */
+        }
+
+        /* --- Hover Effect (post-upload): Reveal full drag-drop-area --- */
+        /* When an image is loaded, hovering over the module should reveal the full drag-drop-area again */
+        .profile-upload-module.has-image:hover .drag-drop-area {
+            opacity: 0.9; /* Make the area fully opaque again */
+            background-color: var(--white); /* Restore background */
+            border-color: var(--border-color); /* Restore border */
+        }
+
+        .profile-upload-module.has-image:hover .drag-drop-area .upload-icon,
+        .profile-upload-module.has-image:hover .drag-drop-area p {
+            opacity: 1; /* Reveal icon, all text paragraphs */
+            pointer-events: auto; /* Make them clickable again */
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 480px) {
+            .profile-pic-container {
+                padding: 15px;
+            }
+            h1 {
+                font-size: 1.6em;
+                margin-bottom: 20px;
+            }
+            .profile-upload-module {
+                width: 280px;
+                height: 320px; /* Adjusted height */
+                padding-top: 20px; /* Adjusted padding */
+            }
+            .image-preview {
+                width: 180px;
+                height: 180px;
+            }
+            .drag-drop-area {
+                top: 20px; /* Matches new padding-top of module */
+                height: 100%; /* Matches new preview height */
+                padding: 15px;
+            }
+            .upload-icon {
+                font-size: 3em;
+            }
+            .btn {
+                padding: 8px 20px;
+                font-size: 0.9em;
+            }
+            .btn-secondary {
+                margin-left: 10px;
+            }
+        }
+        .profilepictureCreationCancelled{
+            padding: 10px;
+            background: rgba(0, 183, 255, 0.288);
+            border:2px solid rgb(58, 199, 255);
+            font-size: 1.2rem;
+            position: fixed;
+            margin: auto;
+            z-index: 10000;
+            border-radius: 10px;
+            top: -100%;
+        }
+
+        .handle-file-type{
+            padding: 10px;
+            background: rgba(255, 0, 0, 0.295);
+            font-size: 1.2rem;
+            border:2px solid red;
+            position: fixed;
+            margin: auto;
+            z-index: 10000;
+            border-radius: 10px;
+            top: -100%;
+        }
+
+        .handle-file-size{
+            padding: 10px;
+            background: rgba(255, 0, 0, 0.295);
+            font-size: 1.2rem;
+            border:2px solid red;
+            position: fixed;
+            margin: auto;
+            z-index: 10000;
+            border-radius: 10px;
+            top: -100%;
+        }
+
+        .animation-drop{
+            animation-name: message;
+            animation-timing-function: linear;
+            animation-duration: 0.75s;
+            animation-fill-mode: forwards;
+        }
+
+        @keyframes message {
+            from{
+                top:-100%
+            }
+            to{
+                top: 2%;
+            }            
+        }
+        
+    </style>
+</head>
+<body>
+
+    <div class="handle-file-type">
+        <div>
+            <p>Please upload an image file (JPG, PNG, GIF).</p>
+        </div>
+    </div>
+
+    <div class="handle-file-size">
+        <div>
+            <p>Image file is too large. Max size is 5MB</p>
+        </div>
+    </div>
+
+    <div class="profilepictureCreationCancelled">
+        <div>
+            <p>Profile Picture creation Cancelled!</p>
+        </div>
+    </div>
+
+    <div class="profile-pic-container">
+        <h1>Create Your Profile Picture</h1>
+
+        <div class="profile-upload-module" id="profileUploadModule">
+            <div class="image-preview" id="imagePreview">
+                <img src="#" alt="Profile Preview" id="uploadedImage" style="display: none;">
+            </div>
+
+            <div class="drag-drop-area" id="dragDropArea">
+                <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                <p>Drag your image here or</p>
+                <input type="file" id="imageUpload" accept="image/jpeg, image/png, image/gif" hidden>
+                <label for="imageUpload" class="btn btn-primary">Browse Files</label>
+                <p class="file-types">Accepted file types: JPG, PNG, GIF (max 5MB)</p>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="btn btn-primary" id="saveBtn" disabled>Save Profile Picture</button>
+            <button class="btn btn-secondary" id="cancelBtn">Cancel</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const imageUpload = document.getElementById('imageUpload');
+            const dragDropArea = document.getElementById('dragDropArea');
+            const uploadedImage = document.getElementById('uploadedImage');
+            const saveBtn = document.getElementById('saveBtn');
+            const cancelBtn = document.getElementById('cancelBtn');
+            const profileUploadModule = document.getElementById('profileUploadModule');
+            const profilepictureCreationCancelled = document.querySelector('.profilepictureCreationCancelled');
+            const handle_file_type = document.querySelector('.handle-file-type');
+            const handle_file_size = document.querySelector('.handle-file-size')
+            // --- Drag and Drop functionality ---
+            // Clicking anywhere on the drag-drop-area triggers the file input
+            dragDropArea.addEventListener('click', (e) => {
+                // Allow direct clicks on the label (Browse Files button) or the input itself
+                if (e.target.tagName === 'LABEL' || e.target.tagName === 'INPUT') {
+                    return;
+                }
+                // Trigger file input if the click is on the drag-drop-area
+                imageUpload.click();
+            });
+
+            // Drag events are handled by the main module to capture the whole area
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                profileUploadModule.addEventListener(eventName, preventDefaults, false);
+            });
+
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                profileUploadModule.addEventListener(eventName, () => {
+                    dragDropArea.classList.add('drag-over');
+                    // Temporarily ensure full opacity during a drag-over, even if 'has-image' is active
+                    dragDropArea.style.opacity = '1';
+                }, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                profileUploadModule.addEventListener(eventName, () => {
+                    dragDropArea.classList.remove('drag-over');
+                    // Revert opacity back to class-defined state if no image is present,
+                    // or if an image is present, let the .has-image class handle it.
+                    if (!profileUploadModule.classList.contains('has-image')) {
+                        dragDropArea.style.opacity = ''; // Remove inline style
+                    } else {
+                        // Timeout to allow drag-over transition to complete before reverting to transparent state
+                        setTimeout(() => {
+                            dragDropArea.style.opacity = ''; // Let CSS class control opacity
+                        }, 100);
+                    }
+                }, false);
+            });
+
+            profileUploadModule.addEventListener('drop', handleDrop, false);
+
+            function handleDrop(e) {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                handleFiles(files);
+            }
+
+            // --- File input change ---
+            imageUpload.addEventListener('change', (e) => {
+                handleFiles(e.target.files);
+            });
+
+            function handleFiles(files) {
+                if (files.length === 0) return;
+
+                const file = files[0];
+                if (!file.type.startsWith('image/')) {
+                    handle_file_type.classList.add('animation-drop')
+                    setTimeout(() => {
+                        handle_file_type.classList.remove('animation-drop')
+                    }, 5000);
+                    return;
+                }
+
+                if (file.size > 5 * 1024 * 1024) {
+                    handle_file_size.classList.add('animation-drop')
+                    setTimeout(() => {
+                        handle_file_size.classList.remove('animation-drop')
+                    }, 5000);
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    uploadedImage.src = e.target.result;
+                    uploadedImage.style.display = 'block';
+                    saveBtn.disabled = false;
+
+                    // *** NEW: Add 'has-image' class to the module ***
+                    profileUploadModule.classList.add('has-image');
+                };
+                reader.readAsDataURL(file);
+            }
+
+            // --- Save Button Action ---
+            saveBtn.addEventListener('click', () => {
+                if (!uploadedImage.src || uploadedImage.src.startsWith('data:,')) {
+                    alert('Please upload an image first.');
+                    return;
+                }
+            });
+
+            // --- Cancel Button Action ---
+            cancelBtn.addEventListener('click', () => {
+                uploadedImage.src = '#';
+                uploadedImage.style.display = 'none';
+                saveBtn.disabled = true;
+                imageUpload.value = ''; // Clears selected file from input
+                dragDropArea.classList.remove('drag-over'); // Ensure drag-over state is also reset
+
+                // *** NEW: Remove 'has-image' class to revert to initial state ***
+                profileUploadModule.classList.remove('has-image');
+
+                profilepictureCreationCancelled.classList.add('animation-drop')
+                setTimeout(() => {
+                    profilepictureCreationCancelled.classList.remove('animation-drop')
+                }, 5000);
+            });
+        });
+    </script>
+</body>
+</html>

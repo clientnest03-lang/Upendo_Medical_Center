@@ -1,0 +1,18 @@
+ <aside class="sidebar" id="sidebar" aria-label="Sidebar Navigation">
+        <a href="{% url 'home' %}" class="home_link">
+        <h1>Upendo Medical</h1>
+        </a>
+        <h4>Welcome Dr. {{user.username}}</h4>
+        <hr>
+        <nav>
+      <a href="{% url 'admin_dashboard' %}">Dashboard</a>
+      <a href="{% url 'pending_doctors' %}">Pending Doctors </a>
+      <a href="#">Notifications</a>
+      <a href="{% url 'DashboardEmergency' %}">Emergencies</a>
+      <a href="{% url 'Services' %}">Services</a>
+      <a href="{% url 'AddDoctor' %}">Add Doctor</a>
+     
+      <a href="#">Settings</a>
+      <a href="{% url 'logout' %}" class="logout">Logout</a>
+        </nav>
+    </aside>

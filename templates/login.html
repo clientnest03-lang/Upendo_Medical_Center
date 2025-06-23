@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f0f2f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      background: #fff;
+      padding: 2.5rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 400px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 1.5rem;
+      color: #333;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+    }
+
+    label {
+      margin-bottom: 0.3rem;
+      font-weight: bold;
+      color: #444;
+    }
+
+    input {
+      padding: 0.7rem;
+      margin-bottom: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #5c8df6;
+      box-shadow: 0 0 5px rgba(92, 141, 246, 0.5);
+    }
+
+    button {
+      padding: 0.75rem;
+      background: #5c8df6;
+      color: white;
+      font-size: 1rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      background: #3f6ee4;
+    }
+
+    .footer-text {
+      text-align: center;
+      margin-top: 1rem;
+      font-size: 0.9rem;
+      color: #666;
+    }
+
+    /* @media (prefers-color-scheme: dark) {
+      body {
+        background: #121212;
+      }
+
+      .container {
+        background: #1e1e1e;
+        color: #f0f0f0;
+      }
+
+      input {
+        background: #2c2c2c;
+        color: #fff;
+        border-color: #444;
+      }
+
+      label {
+        color: #ccc;
+      }
+
+      .footer-text {
+        color: #aaa;
+      }
+    } */
+    .message{
+      color:aliceblue;
+      border: 2px solid red;
+      background: rgba(255, 0, 0, 0.438);
+      position: fixed;
+      margin: auto;
+      border-radius: 10px;
+      top: -100%;
+      z-index: 999999;
+      padding: 10px;
+    }
+
+    .message_animation{
+      animation-name: message;
+      animation-timing-function: linear;
+      animation-duration: 0.75s;
+      animation-fill-mode: forwards;
+    }
+
+    @keyframes message {
+      from{
+        top:-100%;
+      }
+      to{
+        top:2%;
+      }
+    }
+
+
+  </style>
+</head>
+<body>
+<div class="message">
+      {% for message in messages %}
+        <h4 class="message_info">{{message}}</h4>
+      {% endfor %}
+  </div>
+
+  <div class="container">
+    <h2>Login</h2>
+    <form method="POST" action="{% url 'login' %}">
+      {% csrf_token %}
+
+      <label for="username">Username or Email</label>
+      <input type="text" id="username" name="username" required />
+
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" required />
+
+      <button type="submit">Login</button>
+    </form>
+
+    <div class="footer-text">
+      Don't have an account? <a href="{% url 'register' %}">Register</a>
+    </div>
+  </div>
+
+</body>
+
+<script>
+  const message = document.querySelector('.message_info');
+  const message_cover = document.querySelector('.message');
+  if(message !== null){
+    message_cover.classList.add('message_animation');
+    setTimeout(() => {
+      message_cover.classList.remove('message_animation');
+    }, 5000);
+  }
+
+</script>
+
+</html>

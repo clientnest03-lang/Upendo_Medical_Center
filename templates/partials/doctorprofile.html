@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Doctor Profile - Your Healthcare Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #007bff; /* Blue */
+            --primary-dark: #0056b3;
+            --secondary-color: #6c757d;
+            --bg-light: #f4f7f6; /* A slightly softer background */
+            --text-color: #333;
+            --border-color: #ced4da;
+            --input-bg: #fdfdfd; /* White input background */
+            --white: #ffffff;
+            --shadow-light: 0 6px 18px rgba(0, 0, 0, 0.08);
+            --danger-color: #dc3545;
+            --accent-green: #28a745; /* For success/emphasis */
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: var(--bg-light);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* Align to top to prevent form from being pushed to center */
+            min-height: 100vh; /* Ensure it fills the viewport height */
+            box-sizing: border-box;
+        }
+
+        .doctor-profile-container {
+            background-color: var(--white);
+            border-radius: 12px;
+            box-shadow: var(--shadow-light);
+            padding: 40px;
+            max-width: 1200px; /* Max width for wide screens */
+            width: 90vw; /* Take 90% of viewport width */
+            margin-top: 30px; /* Space from top of page */
+            margin-bottom: 30px; /* Space from bottom of page */
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        h2 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            font-weight: 700;
+        }
+
+        .form-section {
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 25px;
+            background-color: #fcfcfc;
+        }
+
+        .form-section h3 {
+            color: var(--primary-color);
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+            display: inline-block;
+            line-height: 1; /* Adjust line height for border */
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); /* 3 columns, responsive */
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1; /* Spans all columns */
+        }
+
+        .form-group label {
+            font-weight: 500;
+            color: var(--text-color);
+            font-size: 0.95em;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="email"],
+        .form-group input[type="tel"],
+        .form-group input[type="date"],
+        .form-group input[type="number"],
+        .form-group input[type="password"],
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1em;
+            background-color: var(--input-bg);
+            box-sizing: border-box;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+            -webkit-appearance: none; /* Remove default styling for select/date */
+            -moz-appearance: none;
+            appearance: none;
+        }
+
+        .form-group textarea {
+            resize: vertical; /* Allow vertical resizing */
+            min-height: 100px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+            outline: none;
+            background-color: var(--white);
+        }
+
+        .form-group select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 16px 12px;
+        }
+
+        /* Profile Picture Upload Styling */
+        .profile-picture-upload {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            margin-top: 10px; /* Space from section title */
+            grid-column: 1 / -1; /* Take full width in grid */
+        }
+
+        .profile-pic-preview {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background-color: #e9ecef;
+            border: 2px solid var(--border-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .profile-pic-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-pic-preview .default-icon {
+            font-size: 4em;
+            color: var(--secondary-color);
+        }
+
+        .upload-button {
+            padding: 10px 20px;
+            background-color: var(--primary-color);
+            color: var(--white);
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        .upload-button:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .file-input-hidden {
+            display: none;
+        }
+        /* End Profile Picture Upload Styling */
+
+        .checkbox-group {
+            grid-column: 1 / -1; /* Spans all columns */
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary-color);
+        }
+
+        .checkbox-group label {
+            font-size: 0.9em;
+            color: var(--secondary-color);
+            cursor: pointer;
+        }
+
+        .checkbox-group label a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .checkbox-group label a:hover {
+            text-decoration: underline;
+        }
+
+        .button-group {
+            text-align: center;
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        button.action-btn {
+            padding: 14px 35px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+            box-shadow: var(--shadow-light);
+        }
+
+        button.save-btn {
+            background-color: var(--primary-color);
+            color: var(--white);
+        }
+
+        button.save-btn:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        button.cancel-btn {
+            background-color: var(--secondary-color);
+            color: var(--white);
+        }
+
+        button.cancel-btn:hover {
+            background-color: #5a6268;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .error-message {
+            color: var(--danger-color);
+            font-size: 0.85em;
+            margin-top: 5px;
+            height: 18px; /* Reserve space to prevent layout shift */
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .error-message.visible {
+            opacity: 1;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 992px) { /* Tablet screens */
+            .form-grid {
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); /* 2 columns */
+            }
+            .doctor-profile-container {
+                padding: 30px;
+                width: 95vw;
+            }
+            h2 {
+                font-size: 2.2em;
+            }
+        }
+
+        @media (max-width: 768px) { /* Smaller tablets */
+            .form-grid {
+                grid-template-columns: 1fr; /* 1 column */
+            }
+            .doctor-profile-container {
+                padding: 25px;
+                width: 95vw;
+            }
+            h2 {
+                font-size: 2em;
+            }
+            .form-section {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 480px) { /* Mobile screens */
+            body {
+                padding: 10px;
+            }
+            .doctor-profile-container {
+                padding: 20px 15px;
+                margin-top: 15px;
+                margin-bottom: 15px;
+                border-radius: 8px;
+            }
+            h2 {
+                font-size: 1.6em;
+                margin-bottom: 20px;
+            }
+            .form-section h3 {
+                font-size: 1.3em;
+            }
+            button.action-btn {
+                padding: 12px 25px;
+                font-size: 1em;
+                width: 100%; /* Full width buttons */
+            }
+            .button-group {
+                flex-direction: column; /* Stack buttons vertically */
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="doctor-profile-container">
+        <h2>My Doctor Profile</h2>
+        <form id="doctorProfileForm">
+
+            <div class="form-section">
+                <h3>Personal Information</h3>
+                <div class="form-grid">
+                    <div class="profile-picture-upload full-width">
+                        <div class="profile-pic-preview">
+                            <img id="profileImagePreview" src="#" alt="Profile Picture" style="display: none;">
+                            <i id="defaultProfileIcon" class="fas fa-user-circle default-icon"></i>
+                        </div>
+                        <input type="file" id="profilePictureUpload" accept="image/jpeg, image/png" class="file-input-hidden">
+                        <label for="profilePictureUpload" class="upload-button">Upload Profile Picture</label>
+                        <div id="profilePictureError" class="error-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="firstName">First Name</label>
+                        <input type="text" id="firstName" name="firstName" value="Dr. John" required>
+                        <div id="firstNameError" class="error-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="lastName">Last Name</label>
+                        <input type="text" id="lastName" name="lastName" value="Doe" required>
+                        <div id="lastNameError" class="error-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" name="email" value="john.doe@example.com" readonly>
+                        <div id="emailError" class="error-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone">Phone Number</label>
+                        <input type="tel" id="phone" name="phone" value="+254 712 345 678" required>
+                        <div id="phoneError" class="error-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dob">Date of Birth</label>
+                        <input type="date" id="dob" name="dob" value="1980-05-15" required>
+                        <div id="dobError" class="error-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="gender">Gender</label>
+                        <select id="gender" name="gender" required>
+                            <option value="">Select Gender</option>
+                            <option value="male" selected>Male</option>
+                            <option value="female">Female</option>
+                            <option value="other">Other</option>
+                        </select>
+                        <div id="genderError" class="error-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="nationalId">National ID / Passport Number</label>
+                        <input type="text" id="nationalId" name="nationalId" value="12345678" required>
+                        <div id="nationalIdError" class="error-message"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>Professional Credentials</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="medicalLicense">Medical License Number</label>
+                        <input type="text" id="medicalLicense" name="medicalLicense" value="MDL-567890" required>
+                        <div id="medicalLicenseError" class="error-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="specialty">Specialty</label>
+                        <select id="specialty" name="specialty" required>
+                            <option value="">Select Specialty</option>
+                            <option value="general_practice">General Practice</option>
+                            <option value="cardiology" selected>Cardiology</option>
+                            <option value="pediatrics">Pediatrics</option>
+                            </select>
+                        <div id="specialtyError" class="error-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="yearsExperience">Years of Experience</label>
+                        <input type="number" id="yearsExperience" name="yearsExperience" min="0" max="70" value="15" required>
+                        <div id="yearsExperienceError" class="error-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="medicalSchool">Medical School</label>
+                        <input type="text" id="medicalSchool" name="medicalSchool" value="University of Nairobi Medical School" required>
+                        <div id="medicalSchoolError" class="error-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="graduationYear">Graduation Year</label>
+                        <input type="number" id="graduationYear" name="graduationYear" min="1950" max="2025" value="2005" required>
+                        <div id="graduationYearError" class="error-message"></div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="certifications">Certifications & Awards</label>
+                        <textarea id="certifications" name="certifications" placeholder="List any additional certifications, fellowships, or awards (e.g., Board Certified in Cardiology, Fellow of the American College of Cardiology).">Board Certified in Cardiology, Fellow of the American College of Cardiology</textarea>
+                        <div id="certificationsError" class="error-message"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>Clinic / Practice Information</h3>
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label for="clinicName">Clinic / Hospital Name</label>
+                        <input type="text" id="clinicName" name="clinicName" value="Nairobi Cardiology Clinic" required>
+                        <div id="clinicNameError" class="error-message"></div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="clinicAddress">Clinic / Hospital Address</label>
+                        <input type="text" id="clinicAddress" name="clinicAddress" value="Suite 101, ABC Medical Center, Upper Hill" placeholder="Street Address, Building, Suite" required>
+                        <div id="clinicAddressError" class="error-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="city">City</label>
+                        <input type="text" id="city" name="city" value="Nairobi" required>
+                        <div id="cityError" class="error-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="county">State / County</label>
+                        <input type="text" id="county" name="county" value="Nairobi County" required>
+                        <div id="countyError" class="error-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="postalCode">Postal Code</label>
+                        <input type="text" id="postalCode" name="postalCode" value="00100" required>
+                        <div id="postalCodeError" class="error-message"></div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="practiceHours">Practice Hours / Availability</label>
+                        <textarea id="practiceHours" name="practiceHours" placeholder="e.g., Mon-Fri: 9:00 AM - 5:00 PM, Sat: 9:00 AM - 1:00 PM (by appointment only).">Mon-Fri: 9:00 AM - 5:00 PM, Sat: 9:00 AM - 1:00 PM (by appointment only).</textarea>
+                        <div id="practiceHoursError" class="error-message"></div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="servicesOffered">Services Offered</label>
+                        <textarea id="servicesOffered" name="servicesOffered" placeholder="List key services provided (e.g., ECG, Echocardiogram, Stress Testing, Angiography, Consultations for Hypertension, Heart Failure).">ECG, Echocardiogram, Stress Testing, Angiography, Consultations for Hypertension, Heart Failure.</textarea>
+                        <div id="servicesOfferedError" class="error-message"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>About Me / Biography</h3>
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label for="bio">Professional Biography</label>
+                        <textarea id="bio" name="bio" placeholder="Write a short professional biography. This will appear on your public profile. Max 500 characters.">Dr. John Doe is a highly experienced cardiologist with over 15 years in practice, specializing in advanced cardiac diagnostics and interventional cardiology. He is dedicated to providing compassionate and comprehensive cardiovascular care to his patients.</textarea>
+                        <div id="bioError" class="error-message"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>Account Settings</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="currentPassword">Current Password (for changes)</label>
+                        <input type="password" id="currentPassword" name="currentPassword">
+                        <div id="currentPasswordError" class="error-message"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="newPassword">New Password</label>
+                        <input type="password" id="newPassword" name="newPassword">
+                        <div id="newPasswordError" class="error-message"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmNewPassword">Confirm New Password</label>
+                        <input type="password" id="confirmNewPassword" name="confirmNewPassword">
+                        <div id="confirmNewPasswordError" class="error-message"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button type="submit" class="action-btn save-btn">Save Profile</button>
+                <button type="button" class="action-btn cancel-btn" onclick="alert('Profile changes cancelled!'); window.location.reload();">Cancel</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('doctorProfileForm');
+            const inputs = form.querySelectorAll('input:not([type="file"]), select, textarea'); // Exclude file input from general validation
+            const profilePictureUpload = document.getElementById('profilePictureUpload');
+            const profileImagePreview = document.getElementById('profileImagePreview');
+            const defaultProfileIcon = document.getElementById('defaultProfileIcon');
+
+            const currentPasswordInput = document.getElementById('currentPassword');
+            const newPasswordInput = document.getElementById('newPassword');
+            const confirmNewPasswordInput = document.getElementById('confirmNewPassword');
+
+            // --- Utility Functions for Validation ---
+            const showError = (element, message) => {
+                element.textContent = message;
+                element.classList.add('visible');
+            };
+
+            const hideError = (element) => {
+                element.textContent = '';
+                element.classList.remove('visible');
+            };
+
+            const isRequired = (value) => value.trim() !== '';
+            const isValidEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+            const isValidPhone = (value) => /^\+?[0-9\s()-]{7,20}$/.test(value); // Basic phone regex
+            const isPasswordStrong = (value) => value.length >= 8 && /[A-Z]/.test(value) && /[a-z]/.test(value) && /[0-9]/.test(value) && /[^A-Za-z0-9]/.test(value);
+            const newPasswordsMatch = () => newPasswordInput.value === confirmNewPasswordInput.value;
+
+            // --- Profile Picture Preview ---
+            profilePictureUpload.addEventListener('change', (event) => {
+                const file = event.target.files[0];
+                const errorElement = document.getElementById('profilePictureError');
+
+                if (file) {
+                    if (!file.type.startsWith('image/')) {
+                        showError(errorElement, "Please upload an image file (JPG, PNG).");
+                        profileImagePreview.style.display = 'none';
+                        defaultProfileIcon.style.display = 'block';
+                        return;
+                    }
+                    if (file.size > 2 * 1024 * 1024) { // Max 2MB
+                        showError(errorElement, "Image file is too large (max 2MB).");
+                        profileImagePreview.style.display = 'none';
+                        defaultProfileIcon.style.display = 'block';
+                        return;
+                    }
+
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        profileImagePreview.src = e.target.result;
+                        profileImagePreview.style.display = 'block';
+                        defaultProfileIcon.style.display = 'none';
+                        hideError(errorElement);
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    profileImagePreview.style.display = 'none';
+                    defaultProfileIcon.style.display = 'block';
+                    hideError(errorElement); // No file selected, clear error
+                }
+            });
+
+            // --- Input Event Listeners for Real-time Validation ---
+            inputs.forEach(input => {
+                const errorElement = document.getElementById(`${input.id}Error`);
+                if (errorElement) {
+                    input.addEventListener('input', () => {
+                        // Email field is readonly, so no input validation needed directly from user
+                        if (input.type === 'email' && !input.readOnly) {
+                            if (!isRequired(input.value)) showError(errorElement, "Email is required.");
+                            else if (!isValidEmail(input.value)) showError(errorElement, "Please enter a valid email address.");
+                            else hideError(errorElement);
+                        } else if (input.type === 'tel') {
+                            if (!isRequired(input.value)) showError(errorElement, "Phone number is required.");
+                            else if (!isValidPhone(input.value)) showError(errorElement, "Please enter a valid phone number.");
+                            else hideError(errorElement);
+                        } else if (input.id === 'newPassword') {
+                            if (input.value !== '') { // Only validate if user is trying to set a new password
+                                if (!isPasswordStrong(input.value)) {
+                                    showError(errorElement, "Password must be at least 8 chars, incl. uppercase, lowercase, number, and symbol.");
+                                } else {
+                                    hideError(errorElement);
+                                }
+                            } else {
+                                hideError(errorElement); // Clear error if new password field is empty
+                            }
+                            // Also re-validate confirm new password if it has a value
+                            if (confirmNewPasswordInput.value !== '') {
+                                if (!newPasswordsMatch()) showError(document.getElementById('confirmNewPasswordError'), "Passwords do not match.");
+                                else hideError(document.getElementById('confirmNewPasswordError'));
+                            }
+                        } else if (input.id === 'confirmNewPassword') {
+                             if (input.value !== '') { // Only validate if user is trying to set a new password
+                                if (!newPasswordsMatch()) {
+                                    showError(errorElement, "New passwords do not match.");
+                                } else {
+                                    hideError(errorElement);
+                                }
+                            } else {
+                                hideError(errorElement); // Clear error if confirm new password field is empty
+                            }
+                        } else if (input.required && input.value.trim() === '') {
+                            showError(errorElement, `${input.previousElementSibling.textContent} is required.`);
+                        } else {
+                            hideError(errorElement);
+                        }
+                    });
+                    // For selects, 'change' event is more appropriate
+                    if (input.tagName === 'SELECT') {
+                         input.addEventListener('change', () => {
+                             if (input.required && input.value === '') {
+                                 showError(errorElement, `${input.previousElementSibling.textContent} is required.`);
+                             } else {
+                                 hideError(errorElement);
+                             }
+                         });
+                    }
+                }
+            });
+
+            // --- Form Submission Validation ---
+            form.addEventListener('submit', (event) => {
+                event.preventDefault(); // Stop default form submission
+
+                let formIsValid = true;
+
+                // Validate all required inputs and selects
+                inputs.forEach(input => {
+                    const errorElement = document.getElementById(`${input.id}Error`);
+                    if (!errorElement) return;
+
+                    if (input.required && input.value.trim() === '') {
+                        showError(errorElement, `${input.previousElementSibling.textContent} is required.`);
+                        formIsValid = false;
+                    } else if (input.type === 'email' && !input.readOnly && !isValidEmail(input.value)) { // Only validate if editable
+                        showError(errorElement, "Please enter a valid email address.");
+                        formIsValid = false;
+                    } else if (input.type === 'tel' && !isValidPhone(input.value)) {
+                        showError(errorElement, "Please enter a valid phone number.");
+                        formIsValid = false;
+                    } else if (input.id === 'newPassword' && input.value !== '') { // If new password is being set
+                        if (!isPasswordStrong(input.value)) {
+                            showError(errorElement, "Password must be at least 8 chars, incl. uppercase, lowercase, number, and symbol.");
+                            formIsValid = false;
+                        }
+                    } else if (input.id === 'confirmNewPassword' && newPasswordInput.value !== '') { // If new password is being confirmed
+                        if (!newPasswordsMatch()) {
+                            showError(errorElement, "New passwords do not match.");
+                            formIsValid = false;
+                        }
+                    } else {
+                        hideError(errorElement);
+                    }
+                });
+
+                // Additional specific checks for password change
+                if (newPasswordInput.value !== '' || confirmNewPasswordInput.value !== '') {
+                    if (currentPasswordInput.value.trim() === '') {
+                        showError(document.getElementById('currentPasswordError'), "Current password is required to change password.");
+                        formIsValid = false;
+                    }
+                }
+
+                if (formIsValid) {
+                    alert('Profile saved successfully! (This is a demo submission)');
+                    // In a real application, you would send this data to a server:
+                    // const formData = new FormData(form);
+                    // // Append profile picture if selected
+                    // if (profilePictureUpload.files.length > 0) {
+                    //     formData.append('profilePicture', profilePictureUpload.files[0]);
+                    // }
+                    // fetch('/api/doctor-profile', { method: 'POST', body: formData })
+                    //   .then(response => response.json())
+                    //   .then(data => console.log(data))
+                    //   .catch(error => console.error('Error:', error));
+
+                    // For demo, just clear password fields and hide errors
+                    currentPasswordInput.value = '';
+                    newPasswordInput.value = '';
+                    confirmNewPasswordInput.value = '';
+                    form.querySelectorAll('.error-message').forEach(err => hideError(err));
+                } else {
+                    alert('Please correct the errors in the form before saving.');
+                    const firstError = document.querySelector('.error-message.visible');
+                    if (firstError) {
+                        firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

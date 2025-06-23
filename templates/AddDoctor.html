@@ -1,0 +1,844 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Upendo Medical Doctor Dashboard</title>
+<style>
+  /* Reset & base */
+  * {
+    box-sizing: border-box;
+  }
+  body, html {
+    margin: 0; padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f4f7fa;
+    color: #333;
+    height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Wrapper for sidebar + main */
+  .wrapper {
+    display: flex;
+    height: 100vh;
+    transition: margin-left 0.3s ease;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 220px;
+    background-color: #fff;
+    box-shadow: 2px 0 5px rgb(0 0 0 / 0.1);
+    padding: 1.5rem 1.2rem;
+    flex-shrink: 0;
+    position: fixed;
+    top: 0; bottom: 0; left: 0;
+    overflow-y: auto;
+    transform: translateX(0);
+    transition: transform 0.3s ease;
+    z-index: 1001;
+  }
+  .sidebar.hide {
+    transform: translateX(-100%);
+  }
+  .sidebar h1 {
+    margin-top: 0;
+    /* margin-bottom: 2rem; */
+    font-size: 1.5rem;
+    color: #007bff;
+  }
+/* 
+  .sidebar h2{
+    fon
+  } */
+
+  .sidebar nav a {
+    display: block;
+    margin: 0.7rem 0;
+    color: #333;
+    text-decoration: none;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 10px;
+    width: 120%;
+    border-radius: 10px;
+  }
+
+  .sidebar nav{
+    width: 100%;
+  }
+
+  .sidebar nav a:hover {
+    color: #f4f7fa;
+    background:#007bff;
+    transition: background 0.75s;
+  }
+  .sidebar .logout {
+    margin-top: 2rem;
+    color: red;
+    cursor: pointer;
+  }
+
+  /* Overlay */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0,0,0,0.3);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    z-index: 1000;
+  }
+  .overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Main content */
+  main {
+    flex-grow: 1;
+    margin-left: 220px;
+    padding: 1.5rem 2rem;
+    transition: margin-left 0.3s ease;
+  }
+  main.full {
+    margin-left: 0;
+  }
+
+  /* Toggle button */
+  #toggleBtn {
+    display: none;
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    z-index: 1100;
+    background: #007bff;
+    border: none;
+    color: white;
+    padding: 0.5rem 0.8rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1.1rem;
+  }
+
+  /* Highlights cards */
+  .highlights {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+  .highlight-card {
+    background: white;
+    flex: 1 1 180px;
+    min-width: 140px;
+    padding: 1rem 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.1);
+    text-align: center;
+  }
+  .highlight-card h2 {
+    margin: 0;
+    font-size: 2rem;
+    color: #007bff;
+  }
+  .highlight-card p {
+    margin: 0.4rem 0 0;
+    font-weight: 600;
+    color: #555;
+  }
+
+  /* Table container */
+  .overview {
+    background: white;
+    padding: 1.2rem 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.1);
+  }
+  .overview h3 {
+    margin-top: 0;
+    margin-bottom: 1rem;
+    color: #222;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+  thead {
+    background: #f0f4f8;
+  }
+  th, td {
+    text-align: left;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #ddd;
+  }
+  tbody tr:hover {
+    background-color: #eef6ff;
+  }
+
+  /* Responsive table for small screens */
+  @media (max-width: 785px) {
+    #toggleBtn {
+      display: block;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0; bottom: 0; left: 0;
+      transform: translateX(-100%);
+      width: 220px;
+      box-shadow: 3px 0 7px rgb(0 0 0 / 0.2);
+    }
+    .sidebar.show {
+      transform: translateX(0);
+    }
+
+    main {
+      margin-left: 0;
+      padding: 1.5rem 1rem;
+    }
+
+    .wrapper {
+      display: block;
+    }
+
+    /* Make table scroll horizontally */
+    table, thead, tbody, th, td, tr {
+      display: block;
+      width: 100%;
+    }
+    thead tr {
+      display: none; /* hide header row */
+    }
+    tbody tr {
+      margin-bottom: 1rem;
+      background: #fff;
+      border-radius: 6px;
+      padding: 1rem;
+      box-shadow: 0 2px 6px rgb(0 0 0 / 0.1);
+    }
+    tbody tr td {
+      padding-left: 50%;
+      position: relative;
+      text-align: right;
+      border-bottom: 1px solid #eee;
+    }
+    tbody tr td::before {
+      position: absolute;
+      top: 0.75rem;
+      left: 1rem;
+      width: 45%;
+      padding-right: 10px;
+      white-space: nowrap;
+      font-weight: 700;
+      content: attr(data-label);
+      text-align: left;
+      color: #007bff;
+    }
+  }
+  .topside{
+    background: #007bff;
+    color: aliceblue;
+  }
+
+  .alert{
+    animation-name: alert;
+    animation-timing-function: linear;
+    animation-duration: 1s;
+    animation-iteration-count: infinite;
+  }
+
+  @keyframes alert {
+    from{
+      background: white;
+      flex: 1 1 180px;
+      min-width: 140px;
+      padding: 1rem 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgb(0 0 0 / 0.1);
+      text-align: center;
+    }
+    to{
+      background: red;
+      flex: 1 1 180px;
+      min-width: 140px;
+      padding: 1rem 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px red;
+      text-align: center;
+    }
+  }
+
+  .home_link{
+    text-decoration: none;
+  }
+
+  .viewButton{
+    max-width: 50px;
+    background:#007bff60;
+    border-radius: 10px;
+    border: none;
+    outline: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .viewButton:hover{
+    background: #007bff8f;
+  }
+
+  .viewButton img{
+    width: 100%;
+    height: 100%;
+  }
+  body::-webkit-scrollbar{
+        width: 4px;
+    }
+    body::-webkit-scrollbar-thumb{
+        background: rgb(0, 140, 255);
+        border-radius: 10px;
+    }
+ :root {
+            --primary-color: #007bff;
+            --primary-dark: #0056b3;
+            --secondary-color: #6c757d;
+            --bg-light: #f4f7f6; /* A slightly softer background */
+            --text-color: #333;
+            --border-color: #ced4da;
+            --input-bg: #fdfdfd; /* White input background */
+            --white: #ffffff;
+            --shadow-light: 0 6px 18px rgba(0, 0, 0, 0.08);
+            --danger-color: #dc3545;
+            --accent-green: #28a745; /* For success/emphasis */
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-light);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* Align to top to prevent form from being pushed to center */
+            min-height: 100vh; /* Ensure it fills the viewport height */
+            box-sizing: border-box;
+        }
+
+        .doctor-form-container {
+            background-color: var(--white);
+            border-radius: 12px;
+            box-shadow: var(--shadow-light);
+            padding: 40px;
+            max-width: 100%; /* Max width for wide screens */
+            width: 90vw; /* Take 90% of viewport width */
+             /* Space from top of page */
+             /* Space from bottom of page */
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            margin-top: -2%;
+        }
+
+        h2 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            font-weight: 700;
+        }
+
+        .form-section {
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 25px;
+            background-color: #fcfcfc;
+        }
+
+        .form-section h3 {
+            color: var(--primary-color);
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+            display: inline-block;
+            line-height: 1; /* Adjust line height for border */
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); /* 3 columns, responsive */
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1; /* Spans all columns */
+        }
+
+        .form-group label {
+            font-weight: 500;
+            color: var(--text-color);
+            font-size: 0.95em;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="email"],
+        .form-group input[type="tel"],
+        .form-group input[type="date"],
+        .form-group input[type="number"],
+        .form-group input[type="password"],
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1em;
+            background-color: var(--input-bg);
+            box-sizing: border-box;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+            -webkit-appearance: none; /* Remove default styling for select/date */
+            -moz-appearance: none;
+            appearance: none;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+            outline: none;
+            background-color: var(--white);
+        }
+
+        .form-group select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 16px 12px;
+        }
+
+        .checkbox-group {
+            grid-column: 1 / -1; /* Spans all columns */
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary-color);
+        }
+
+        .checkbox-group label {
+            font-size: 0.9em;
+            color: var(--secondary-color);
+            cursor: pointer;
+        }
+
+        .checkbox-group label a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .checkbox-group label a:hover {
+            text-decoration: underline;
+        }
+
+        .button-group {
+            text-align: center;
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        button.action-btn {
+            padding: 14px 35px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+            box-shadow: var(--shadow-light);
+        }
+
+        button.create-btn {
+            background-color: var(--primary-color);
+            color: var(--white);
+        }
+
+        button.create-btn:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        button.cancel-btn {
+            background-color: var(--secondary-color);
+            color: var(--white);
+        }
+
+        button.cancel-btn:hover {
+            background-color: #5a6268;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .error-message {
+            color: var(--danger-color);
+            font-size: 0.85em;
+            margin-top: 5px;
+            height: 18px; /* Reserve space to prevent layout shift */
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .error-message.visible {
+            opacity: 1;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 992px) { /* Tablet screens */
+            .form-grid {
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); /* 2 columns */
+            }
+            .doctor-form-container {
+                padding: 30px;
+                width: 95vw;
+            }
+            h2 {
+                font-size: 2.2em;
+            }
+        }
+
+        @media (max-width: 768px) { /* Smaller tablets */
+            .form-grid {
+                grid-template-columns: 1fr; /* 1 column */
+            }
+            .doctor-form-container {
+                padding: 25px;
+                width: 95vw;
+            }
+            h2 {
+                font-size: 2em;
+            }
+            .form-section {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 480px) { /* Mobile screens */
+            body {
+                padding: 10px;
+            }
+            .doctor-form-container {
+                padding: 20px 15px;
+                margin-top: 15px;
+                margin-bottom: 15px;
+                border-radius: 8px;
+            }
+            h2 {
+                font-size: 1.6em;
+                margin-bottom: 20px;
+            }
+            .form-section h3 {
+                font-size: 1.3em;
+            }
+            button.action-btn {
+                padding: 12px 25px;
+                font-size: 1em;
+                width: 100%; /* Full width buttons */
+            }
+            .button-group {
+                flex-direction: column; /* Stack buttons vertically */
+            }
+        }
+
+        .message{
+          padding: 10px;
+          border:2px solid red;
+          background:rgba(255, 0, 0, 0.384);
+          color: aliceblue;
+          font-size: large;
+          border-radius: 10px;
+          position: fixed;
+          margin: auto;
+          top: -100%;
+        }
+
+        .message_animation{
+          animation-name: messageErro;
+          animation-timing-function: linear;
+          animation-duration: 0.75s;
+          animation-fill-mode: forwards;
+        }
+
+        @keyframes messageErro {
+          from{
+            top:-100%;
+          }
+          to{
+            top: 4%;
+          }
+        }
+    </style>
+</head>
+<body>
+
+  <div class="message">
+    {% for message in messages %}
+      <p class="message_ifo">{{ message }}</p>
+    {% endfor %}
+  </div>
+
+<button id="toggleBtn" aria-label="Toggle sidebar">&#9776;</button>
+
+<div class="wrapper">
+ {% include 'AdminsBase.html' %}
+
+  <main id="mainContent" tabindex="-1">
+    <div class="doctor-form-container">
+        <h2>Create Doctor Profile</h2>
+        <form id="doctorCreationForm" action="AddDoctor" method="post">
+
+          {% csrf_token %}
+
+            <div class="form-section">
+                <h3>Personal Details</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="firstName">First Name</label>
+                        <input type="text" id="firstName" name="firstName" required>
+                        <div id="firstNameError" class="error-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="lastName">Last Name</label>
+                        <input type="text" id="lastName" name="lastName" required>
+                        <div id="lastNameError" class="error-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" name="email" required>
+                        <div id="emailError" class="error-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone">Phone Number</label>
+                        <input type="tel" id="phone" name="phone" placeholder="+254 7XX XXX XXX" required>
+                        <div id="phoneError" class="error-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dob">Date of Birth</label>
+                        <input type="date" id="dob" name="dob" required>
+                        <div id="dobError" class="error-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="gender">Gender</label>
+                        <select id="gender" name="gender" required>
+                            <option value="">Select Gender</option>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                            <option value="other">Other</option>
+                        </select>
+                        <div id="genderError" class="error-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="nationalId">National ID / Passport Number</label>
+                        <input type="text" id="nationalId" name="nationalId" required>
+                        <div id="nationalIdError" class="error-message"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>Professional Credentials</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="medicalLicense">Medical License Number</label>
+                        <input type="text" id="medicalLicense" name="medicalLicense" required>
+                        <div id="medicalLicenseError" class="error-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="specialty">Specialty</label>
+                        <select id="specialty" name="specialty" required>
+                            <option value="">Select Specialty</option>
+                            <option value="general_practice">General Practice</option>
+                            <option value="cardiology">Cardiology</option>
+                            <option value="pediatrics">Pediatrics</option>
+                            <option value="dermatology">Dermatology</option>
+                            <option value="neurology">Neurology</option>
+                            <option value="orthopedics">Orthopedics</option>
+                            <option value="surgery">Surgery</option>
+                            <option value="ophthalmology">Ophthalmology</option>
+                            <option value="psychiatry">Psychiatry</option>
+                            <option value="radiology">Radiology</option>
+                            <option value="internal_medicine">Internal Medicine</option>
+                            <option value="emergency_medicine">Emergency Medicine</option>
+                            <option value="anesthesiology">Anesthesiology</option>
+                            <option value="gastroenterology">Gastroenterology</option>
+                            <option value="endocrinology">Endocrinology</option>
+                            </select>
+                        <div id="specialtyError" class="error-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="yearsExperience">Years of Experience</label>
+                        <input type="number" id="yearsExperience" name="yearsExperience" min="0" max="70" required>
+                        <div id="yearsExperienceError" class="error-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="medicalSchool">Medical School</label>
+                        <input type="text" id="medicalSchool" name="medicalSchool" required>
+                        <div id="medicalSchoolError" class="error-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="graduationYear">Graduation Year</label>
+                        <input type="number" id="graduationYear" name="graduationYear" min="1950" max="2025" required>
+                        <div id="graduationYearError" class="error-message"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>Clinic/Practice Information</h3>
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label for="clinicName">Clinic / Hospital Name</label>
+                        <input type="text" id="clinicName" name="clinicName" required>
+                        <div id="clinicNameError" class="error-message"></div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="clinicAddress">Clinic / Hospital Address</label>
+                        <input type="text" id="clinicAddress" name="clinicAddress" placeholder="Street Address, Building, Suite" required>
+                        <div id="clinicAddressError" class="error-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="city">City</label>
+                        <input type="text" id="city" name="city" required>
+                        <div id="cityError" class="error-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="county">State / County</label>
+                        <input type="text" id="county" name="county" required>
+                        <div id="countyError" class="error-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="postalCode">Postal Code</label>
+                        <input type="text" id="postalCode" name="postalCode" required>
+                        <div id="postalCodeError" class="error-message"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>Account Details</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="username">Username (Optional)</label>
+                        <input type="text" id="username" name="username">
+                        <div id="usernameError" class="error-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" required>
+                        <div id="passwordError" class="error-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm Password</label>
+                        <input type="password" id="confirmPassword" name="confirmPassword" required>
+                        <div id="confirmPasswordError" class="error-message"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="dataConsent" name="dataConsent" required>
+                <label for="dataConsent">I consent to the processing of my personal and professional data in accordance with the <a href="#">Privacy Policy</a>.</label>
+            </div>
+            <div id="dataConsentError" class="error-message" style="text-align: center;"></div>
+
+            <div class="button-group">
+                <button type="submit" class="action-btn create-btn">Create Doctor Account</button>
+                <button type="button" class="action-btn cancel-btn" onclick="alert('Form Cancelled!'); window.location.reload();">Cancel</button>
+            </div>
+        </form>
+    </div>
+  </main>
+</div>
+
+<div class="overlay" id="overlay"></div>
+
+<script>
+  const toggleBtn = document.getElementById('toggleBtn');
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('overlay');
+  const mainContent = document.getElementById('mainContent');
+
+  function toggleSidebar() {
+    sidebar.classList.toggle('show');
+    overlay.classList.toggle('active');
+  }
+
+  toggleBtn.addEventListener('click', () => {
+    toggleSidebar();
+    // For accessibility, focus on sidebar when opened
+    if(sidebar.classList.contains('show')){
+      sidebar.focus();
+    }
+  });
+
+  overlay.addEventListener('click', toggleSidebar);
+
+  // Optional: close sidebar on link click (for mobile)
+  sidebar.querySelectorAll('nav a').forEach(link => {
+    link.addEventListener('click', () => {
+      if(window.innerWidth <= 785){
+        toggleSidebar();
+      }
+    });
+  });
+
+  const message = document.querySelector('.message_ifo')
+  const message_cover = document.querySelector('.message');
+  if(message !== null){
+    message_cover.classList.add('message_animation');
+    setTimeout(() => {
+      message_cover.remove('message_animation');
+    }, 5000);
+  }
+ 
+
+</script>
+
+</body>
+</html>

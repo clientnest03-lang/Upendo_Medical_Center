@@ -1,0 +1,498 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upendo Medical Center</title>
+    <link rel="stylesheet" href="{% static 'styles/style.css' %}">
+    <script src="{% static 'js/htmx.min.js' %}"></script>
+    <style>
+        body::-webkit-scrollbar{
+            width: 4px;
+        }
+        body::-webkit-scrollbar-thumb{
+            background: rgb(0, 140, 255);
+            border-radius: 10px;
+        }
+        .message{
+            color:green;
+        }
+        .navigation2{header{
+            position: fixed;
+            left: 0;
+            right: 0;
+            top:0;
+            z-index: 19191919;
+        }
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: fixed;
+            z-index: 99999;
+            left: 0;
+            right: 0;
+            top: -100%;
+            background: aliceblue;
+        }
+        .navigation2 a{
+            display: block;
+            padding: 20px;
+            width: 100%;
+            text-align: center;
+        }
+       .navigation2 a:hover{
+            background: rgb(0, 140, 255);
+            color: aliceblue;
+            transition: background 0.85s;
+        }
+        header #toggleBtn{
+            width: fit-content;
+            z-index: 8888;
+            margin: 10px;
+            top: 1%;
+            display: none;
+        }
+
+        header .exit{
+            width: fit-content;
+            font-size: large;
+            position: absolute;
+            right: 2%;
+            top: 2%;
+            background: red;
+        }
+        .animation{
+            animation-name: navbar;
+            animation-duration: 0.75s;
+            animation-timing-function: linear;
+            animation-fill-mode: forwards;
+        }
+
+        .animation2{
+            animation-name: navbar-back;
+            animation-duration: 0.75s;
+            animation-timing-function: linear;
+            animation-fill-mode: forwards;
+        }
+        @keyframes navbar-back {
+            from{
+                top:0%;
+            }
+            to{
+                top:-100%
+            }
+        }
+        @keyframes navbar {
+            from{
+                top:-100%;
+            }
+            to{
+                top:0;
+            }
+        }
+        .login-register a{
+            display: block;
+            text-align: center;
+            font-size: medium;
+        }
+
+        @media (max-width:700px) {
+            header #toggleBtn{
+                /* position: fixed; */
+                width: fit-content;
+                display: flex;
+            }
+            .navigation{
+            display: none;
+            }
+            header{
+            position: fixed;
+            left: 0;
+            right: 0;
+            top:0;
+            z-index: 19191919;
+            }
+            .login-register a{
+            display: block;
+            text-align: center;
+            font-size: x-small;
+            }
+        }
+        .allin{
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .login-register{
+           display: grid;
+           grid-template-columns: repeat(auto-fit, minmax(50%, 1fr));
+           gap: 3px;
+        }
+
+        .login-register .login{
+            border: 1px solid rgb(0, 140, 255);
+            border-radius: 10px;
+            padding: 10px;
+            color: rgb(0, 140, 255);
+        }
+        .login-register .register{
+            background: rgb(0, 140, 255);
+            border-radius: 10px;
+            padding: 10px;
+            color: aliceblue;
+        }
+        .heros-section p{
+            text-align: center;
+        }
+        .aboutus{
+            max-width: 1200px;
+            margin: auto;
+            text-align: justify;
+            font-size: 1.2rem;
+            color: rgb(25, 25, 26);
+        }
+
+
+        .service_section .content{
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap:16px;
+           padding:20px 0; 
+        }
+        .logout{
+            background: red;
+            border-radius: 10px;
+            padding: 10px;
+            color: aliceblue;
+        }
+
+       
+
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="allin">
+            <button id="toggleBtn" aria-label="Toggle sidebar">&#9776;</button>
+            <div class="logo">
+                <h1>Upendo Medical Center</h1>
+            </div>
+
+            <div class="login-register">
+                {% if user.is_authenticated and user.is_superuser %}
+                    <a href="{% url 'admin_dashboard' %}" class="register">Dashboard</a>
+                    <a href="{% url 'logout' %}" class="logout">Logout</a>
+                {% elif user.is_authenticated and not user.is_superuser %}
+                    <a href="{% url 'dashboard' %}" class="register">Dashboard</a>
+                    <a href="{% url 'logout' %}" class="logout">Logout</a>
+                {% else %}
+                    <a href="{% url 'register' %}" class="register">Sign Up</a>
+                    <a href="{% url 'login' %}" class="login">Sign in</a>
+                {% endif %}
+            </div>
+        </div>
+        <nav class="navigation">
+            <a href="#services">Services</a>
+            <a href="#doctors">Doctors</a>
+            <a href="#appointments">Book Appointment</a>
+            <a href="#contactus">Contact</a>
+        </nav>
+
+        <div class="navigation2">
+            <button class="exit">&times;</button>
+            <a href="#services">Services</a>
+            <a href="#doctors">Doctors</a>
+            <a href="#appointments">Book Appointment</a>
+            <a href="#contactus">Contact</a>
+        </div>
+    </header>
+
+    <main class="main">
+
+        <section class="heros-section">
+            <div class="cover"></div>
+            <h1>Welcome to Upendo Medical Center</h1>
+            <p>Compassionate Care. Modern Solutions.</p>
+        </section>
+        {% if services %}
+        <section class="service_section" id="services">
+            <div class="title">
+                <h2>Our services</h2>
+            </div>
+            <div class="content">
+                {% for service in services %}
+                    <div class="service">
+                    <img src="{{ service.service_image.url }}" alt="Maternity & Child Health" srcset="">
+                    <div class="service_description">
+                        <h3>{{service.service_title}}</h3>
+                        <p>
+                            {{ service.service_description }}
+                        </p>
+                    </div>
+                </div> 
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <section class="aboutus">
+            <div class="title">
+                <h2>About us</h2>
+            </div>
+            <div class="aboutus_content">
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit. Quos et eligendi odio expedita neque autem sint asperiores, rem unde dolor itaque dicta deserunt perferendis laborum, nulla adipisci. Beatae, deleniti quia.
+                Accusantium molestiae eligendi veritatis architecto dolorum hic, voluptates ipsa, blanditiis quasi temporibus autem ab sit. Optio quaerat, distinctio quidem deleniti quisquam nulla natus ab eveniet assumenda ducimus incidunt, repellendus numquam.
+            </p>
+            </div>
+        </section>
+
+        {% if doctors %}
+        <section class="doctors service_section" id="doctors">
+            <div class="title">
+                <h2>Meet our Doctors</h2>
+            </div>
+
+            <div class="content">
+                {% for doctor in doctors %}
+                <div class="doctor1 service">
+                    <div>
+                        <img src="{{ doctor.profile_pic.url }}" alt="Dr. Smith" />
+                        <h3>{{doctor.user.username}}</h3>
+                        <p>{{ doctor.profession }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+        <section class="book-appointment" id="appointments">
+            <div class="title">
+                <h2>Book Appointment</h2>
+            </div>
+            <div class="form-wrapper">
+                <form id="multiStepForm" action="{% url 'booking' %}" method="post">
+                    {% csrf_token %}
+                    <div class="message">
+                        {% for message in messages %}
+                          <h4>{{message}}</h4>
+                        {% endfor %}
+                    </div>
+                  <div class="form-inner" id="formInner">
+                    
+                    <!-- Step 1 -->
+                    <div class="form-step">
+                      <h3>Step 1: Fill in Your Details</h3>
+                      
+                      <label for="fullname">Full Name</label>
+                      <input type="text" id="fullname" name="fullname" required>
+            
+                      <label for="email">Email</label>
+                      <input type="email" id="email" name="email" required>
+            
+                      <label for="phone">Phone Number</label>
+                      <input type="text" id="phone" name="phone" required>
+            
+                      <label for="date">Date</label>
+                      <input type="date" id="date" name="date" required>
+            
+                      <label for="time">Time</label>
+                      <input type="time" name="time" id="time" required>
+            
+                      <button type="button" id="nextBtn" disabled>Next</button>
+                    </div>
+            
+                    <!-- Step 2 -->
+                    <div class="form-step">
+                      <h3>Step 2: Choose a Doctor</h3>
+                      <div class="profile-options">
+                        {% for doctor in doctors %}
+                        <label class="profile-card">
+                          <input type="radio" name="doctor" value="{{doctor.user.username}}" required />
+                          <div class="profile-content">
+                          <img src="{{ doctor.profile_pic.url }}" alt="Dr. Smith" />
+                            <span>
+                                {{doctor.user.username}}
+                                <small>{{doctor.profession}}</small>
+                            </span>
+                          </div>
+                        </label>
+                        {% endfor %}
+
+                      <div class="btn-group">
+                        <button type="submit">Submit</button>
+                      </div>
+            
+                    </div>
+    
+                  </div>
+                </form>
+              </div>            
+        </section>
+
+        <section class="emergency">
+            
+            <div class="icon">🚨</div>
+            <h1>Need Urgent Help?</h1>
+            <p>If you're in an emergency, click the button below to report it immediately.</p>
+          
+            <button class="emergency-btn" onclick="openModal()">Report Emergency</button>
+          
+            <!-- Popup Modal -->
+            <div id="emergencyModal" class="modal">
+              <div class="modal-content">
+                <h3>Describe Your Emergency</h3>
+                <form onsubmit="submitEmergency(event)" id="emergency-form" method="post" action="{% url 'emergencyinfromation' %}">
+                    {% csrf_token %}
+                    <label for="name">Your name:</label>
+                    <input type="text" name="name" id="name" required>
+                    <label for="contact">Your contact:</label>
+                    <input type="tel" name="contact" id="contact" maxlength="10" pattern="\d{10}" title="Enter a 10-digit phone number" required>
+                    <input type="hidden" name="log" id="longitude" value="">
+                    <input type="hidden" name = 'lat' id="latitude" value="">
+                  <textarea id="emergencyText" placeholder="Type your emergency here..."  name="emergency-description" required></textarea>
+                  <div class="form-buttons">
+                    <button type="submit" class="submit-btn" onclick="getLocation()">Submit</button>
+                    <button type="button" class="cancel-btn" onclick="closeModal()">Cancel</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+        </section>
+
+    <section class="contact" id="contactus">
+        <div class="title">
+            <h2>Contact Us</h2>
+        </div>
+        <div class="contact-content">
+            <p>Location: Waiyaki Wy, Nairobi, Kenya</p>
+            <p>Email: info@[hospital].com</p>
+            <p>Phone: +254 700 000 000</p>
+        </div>
+        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3370.7842573794114!2d36.745765570390525!3d-1.2636943327564742!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x182f19bd18565c75%3A0x921cb80662428ce2!2sUpendo%20Medical%20Clinic!5e1!3m2!1sen!2sus!4v1746912180309!5m2!1sen!2sus" 
+            width="100%" 
+            height="850" 
+            style="border:0;"
+            allowfullscreen="" 
+            loading="lazy" 
+            referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+
+    </section>
+
+
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Upendo Medical Center. All rights reserved.</p>
+    </footer>
+</body>
+<script>
+document.getElementById('emergency-form').addEventListener('submit', function(event) {
+    event.preventDefault();  // wait to submit until after geolocation
+
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            function(position) {  // success callback
+                // Populate hidden fields
+                document.getElementById('latitude').value = position.coords.latitude;
+                document.getElementById('longitude').value = position.coords.longitude;
+                // Now submit the form (remove the listener to avoid recursion)
+                event.target.removeEventListener('submit', arguments.callee);
+                event.target.submit();
+            },
+            function(error) {  // error callback
+                console.error('Geolocation error:', error.message);
+                // Optionally alert the user or set default values
+                // Then submit the form anyway:
+                event.target.removeEventListener('submit', arguments.callee);
+                event.target.submit();
+            }
+        );
+        event.reset()
+    } else {
+        // Geolocation not supported; submit without coordinates
+        event.target.removeEventListener('submit', arguments.callee);
+        event.target.submit();
+    }
+});
+
+    document.querySelector('#toggleBtn').addEventListener('click',()=>{
+        document.querySelector('.navigation2').classList.add('animation')
+        document.querySelector('.navigation2').classList.remove('animation2')
+    })
+    document.querySelector('.exit').addEventListener('click',()=>{
+        document.querySelector('.navigation2').classList.remove('animation')
+        document.querySelector('.navigation2').classList.add('animation2')
+    })
+    document.querySelector('.main').addEventListener('click',()=>{
+        document.querySelector('.navigation2').classList.remove('animation')
+        // document.querySelector('.navigation2').classList.add('animation2')
+    })
+    document.querySelectorAll('.navigation2 a').forEach((link)=>{
+        link.addEventListener('click',()=>{
+            document.querySelector('.navigation2').classList.remove('animation')
+            document.querySelector('.navigation2').classList.add('animation2')
+        })
+    })
+
+        const form = document.getElementById("multiStepForm");
+    const formInner = document.getElementById("formInner");
+
+    const fullname = document.getElementById("fullname");
+    const email = document.getElementById("email");
+    const phone = document.getElementById("phone");
+    const date = document.getElementById("date");
+    const time = document.getElementById("time");
+
+    const nextBtn = document.getElementById("nextBtn");
+
+    function checkInputs() {
+      if (fullname.value.trim() &&
+          email.value.trim() &&
+          phone.value.trim() &&
+          date.value &&
+          time.value) {
+        nextBtn.disabled = false;
+      } else {
+        nextBtn.disabled = true;
+      }
+    }
+
+    [fullname, email, phone, date, time].forEach(input =>
+      input.addEventListener("input", checkInputs)
+    );
+
+    nextBtn.addEventListener("click", () => {
+      formInner.style.transform = "translateX(-50%)";
+    });
+
+    form.addEventListener("submit", (e) => {
+      // e.preventDefault();
+      const selectedDoctor = document.querySelector('input[name="doctor"]:checked');
+    });
+
+    function openModal() {
+      document.getElementById('emergencyModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('emergencyModal').style.display = 'none';
+    }
+
+    function submitEmergency(event) {
+      // event.preventDefault();
+      const message = document.getElementById('emergencyText').value;
+      if (message.trim() !== "") {
+        // alert("Emergency submitted:\n\n" + message);
+        closeModal();
+      }
+    }const backBtn = document.getElementById("backBtn");
+
+</script> 
+
+<!-- <script src="{% static 'js/main.js'  %}"></script> -->
+
+</html>
